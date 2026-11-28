@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="mn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f6f7f5">
+  <title>Class 10G — Your class, in good order.</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div id="login-screen" class="login-screen">
+    <div class="login-topbar">
+      <a class="brand brand-login" href="#" aria-label="Class 10G home">
+        <span class="brand-mark">10<span>G</span></span>
+        <span class="brand-copy"><strong>CLASS 10G</strong><small id="brand-tagline-login">HOMEROOM, ORGANIZED.</small></span>
+      </a>
+      <button class="language-toggle" type="button" aria-label="Switch language">EN <span>·</span> <strong>MN</strong></button>
+      <button class="icon-button theme-toggle" type="button" aria-label="Switch color theme" title="Switch color theme"><span class="theme-glyph">◐</span></button>
+    </div>
+    <main class="login-main">
+      <section class="login-intro">
+        <span class="eyebrow"><span class="status-dot"></span><span id="login-eyebrow">YOUR CLASS, IN GOOD ORDER</span></span>
+        <h1><span id="login-headline">A little more</span><br><em id="login-emphasis">in sync.</em></h1>
+        <p id="login-description">One calm place for the everyday things that bring our class together.</p>
+        <div class="login-note"><span class="note-symbol" id="login-note-icon">10G</span><span><strong id="login-note-title">Today is a fresh start.</strong><small id="login-note-description">Have a lovely day.</small></span></div>
+      </section>
+      <section class="login-card" aria-labelledby="login-title">
+        <span class="card-kicker" id="login-card-kicker">WELCOME BACK</span>
+        <h2 id="login-title">Sign in to your class</h2>
+        <p class="muted" id="login-card-description">Choose your role and enter your class access code.</p>
+        <form id="login-form">
+          <label for="login-role" id="login-role-label">Your role</label>
+          <div class="input-wrap"><span class="input-icon">♙</span><select id="login-role" name="role" required><option value="student" id="login-student-option">Student</option><option value="admin" id="login-admin-option">Administrator</option></select></div>
+          <label for="login-account" id="login-account-label">Account</label>
+          <div class="input-wrap"><span class="input-icon">◎</span><select id="login-account" name="account" required></select></div>
+          <label for="access-code" id="login-code-label">Class access code</label>
+          <div class="input-wrap"><span class="input-icon">⌑</span><input id="access-code" name="accessCode" type="password" autocomplete="one-time-code" inputmode="text" placeholder="Enter your access code" required></div>
+          <p id="login-error" class="form-error" role="alert"></p>
+          <button class="button button-primary login-submit" type="submit"><span id="login-continue-label">Continue</span> <span aria-hidden="true">↗</span></button>
+        </form>
+        <p class="demo-hint" id="login-help">Don’t have a code? Ask your class administrator.</p>
+      </section>
+    </main>
+    <footer class="login-footer"><span id="login-footer-left">CLASS 10G · HOMEROOM</span><span id="login-footer-right">Calmly, together.</span></footer>
+  </div>
+
+  <div id="app-shell" class="app-shell hidden">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand sidebar-brand" href="#" data-page="overview">
+        <span class="brand-mark">10<span>G</span></span>
+        <span class="brand-copy"><strong>CLASS 10G</strong><small id="brand-tagline-sidebar">HOMEROOM, ORGANIZED.</small></span>
+      </a>
+      <div class="class-pill"><span class="class-pill-mark">10</span><span><strong id="sidebar-grade">Grade 10</strong><small id="sidebar-year">Homeroom · 2026–27</small></span><span class="pill-chevron">⌄</span></div>
+      <nav class="main-nav" aria-label="Main navigation">
+        <span class="nav-caption" id="sidebar-first-group">YOUR CLASS</span>
+        <div class="nav-group" id="primary-nav-items">
+        <button class="nav-link active" data-page="overview"><span class="nav-icon">⌂</span><span class="nav-label">Overview</span></button>
+        <button class="nav-link" data-page="timetable"><span class="nav-icon">▦</span><span class="nav-label">Timetable</span></button>
+        <button class="nav-link" data-page="attendance"><span class="nav-icon">◷</span><span class="nav-label">Attendance</span></button>
+        </div>
+        <span class="nav-caption nav-caption-spaced" id="sidebar-second-group">CLASS LIFE</span>
+        <div class="nav-group" id="secondary-nav-items">
+        <button class="nav-link" data-page="seating"><span class="nav-icon">⊞</span><span class="nav-label">Seating plan</span></button>
+        <button class="nav-link" data-page="phones"><span class="nav-icon">▯</span><span class="nav-label">Phone collection</span> <span class="nav-badge" id="phone-nav-badge">—</span></button>
+        <button class="nav-link" data-page="activities"><span class="nav-icon">✳</span><span class="nav-label">Activities</span></button>
+        <button class="nav-link" data-page="cleaning"><span class="nav-icon">✧</span><span class="nav-label">Cleaning rota</span></button>
+        <button class="nav-link hidden" id="manage-nav-link" data-page="manage"><span class="nav-icon">⚙</span><span class="nav-label">Manage class</span></button>
+        </div>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="sidebar-tip"><span class="tip-spark" id="sidebar-tip-icon">✳</span><p><strong id="sidebar-reminder-title">A small reminder</strong><br><span id="sidebar-reminder-text">Little things, done together, make a lovely class.</span></p><span class="tip-ko" id="sidebar-reminder-footer">We’re better together.</span></div>
+        <button class="sidebar-user" id="sidebar-user" type="button">
+          <span class="user-avatar" id="user-avatar">J</span><span class="user-meta"><strong id="user-name">Jamie Park</strong><small id="user-role">Student</small></span><span class="user-menu">···</span>
+        </button>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <button class="icon-button mobile-menu" id="mobile-menu" type="button" aria-label="Open navigation">☰</button>
+        <div class="breadcrumbs"><span id="class-name-label">Class 10G</span><span class="crumb-slash">/</span><strong id="breadcrumb-current">Overview</strong></div>
+        <div class="topbar-actions"><span class="today-date" id="topbar-date"></span><button class="language-toggle" type="button" aria-label="Switch language">EN <span>·</span> <strong>MN</strong></button><button class="icon-button theme-toggle" type="button" aria-label="Switch color theme" title="Switch color theme"><span class="theme-glyph">◐</span></button><button class="top-user" id="top-user" type="button"><span class="user-avatar small-avatar" id="top-avatar">J</span><span id="top-user-name">Jamie</span><span class="pill-chevron">⌄</span></button></div>
+      </header>
+      <div id="page-content" class="page-content" tabindex="-1"></div>
+      <footer class="app-footer"><span id="app-footer-left">Made for the little moments that make a class.</span><span id="app-footer-right">10G · Together, let’s have a lovely class.</span></footer>
+    </main>
+    <div class="mobile-backdrop" id="mobile-backdrop"></div>
+  </div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
