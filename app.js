@@ -15,11 +15,14 @@ const LEGACY_STUDENTS = [
   'Grace Oh', 'Taeyang Moon', 'Ava Ryu', 'Jin Lee', 'Chloe Nam', 'Minjun Hwang',
   ...Array.from({ length: 19 }, (_, index) => `Student ${String(index + 25).padStart(2, '0')}`)
 ];
-const DEFAULT_ADMINS = ['Ms. Kim', 'Admin 2', 'Admin 3', 'Admin 4', 'Admin 5'];
-const DESKS_PER_COLUMN = 9;
-const DESK_COLUMNS = 3;
-const STUDENTS_PER_DESK = 2;
-const TOTAL_SEATS = DESKS_PER_COLUMN * DESK_COLUMNS * STUDENTS_PER_DESK;
+const DEFAULT_ADMINS = ['admin'];
+const ACCOUNT_SETUP_VERSION = 1;
+const SEATING_LAYOUT_VERSION = 1;
+const INITIAL_DESKS_PER_COLUMN = 9;
+const INITIAL_DESK_COLUMNS = 3;
+const INITIAL_SEATS_PER_DESK = 2;
+const MAX_DESK_COLUMNS = 6;
+const MAX_SEATS_PER_DESK = 6;
 const ATTENDANCE_END_DATE = '2027-06-20';
 const ATTENDANCE_STATUSES = ['Present', 'Late', 'Absent', 'Sick', 'Excused'];
 let STUDENTS = DEFAULT_STUDENTS.slice();
@@ -33,7 +36,7 @@ const DEFAULT_SETTINGS = {
   announcement: 'Remember to bring your books and return shared supplies to their home.',
   seatingFront: 'САМБАР · ЗУРАГТ',
   teacherDesk: 'Багшийн ширээ',
-  seatColumns: DESK_COLUMNS,
+  seatColumns: INITIAL_DESK_COLUMNS,
   accent: 'sage'
 };
 const DEFAULT_SHELL_COPY = {
@@ -122,26 +125,100 @@ const CUSTOMIZABLE_PAGES = {
     sections: [['actions', 'Management actions'], ['summary', 'Class summary'], ['students', 'Student accounts'], ['administrators', 'Administrator accounts']]
   }
 };
+const PERIOD_TIMES = [
+  ['07:45', '08:25'], ['08:30', '09:10'], ['09:15', '09:55'],
+  ['10:05', '10:45'], ['10:50', '11:30'], ['11:35', '12:15'],
+  ['12:20', '13:00'], ['13:15', '13:55'], ['14:00', '14:40']
+];
+const LEGACY_SAMPLE_SUBJECTS = [
+  ['Homeroom', 'Mathematics', 'English', 'Science', 'Korean', 'Art & Design'],
+  ['Homeroom', 'English', 'Mathematics', 'History', 'Physical Education', 'Science'],
+  ['Homeroom', 'Science', 'Korean', 'Mathematics', 'English', 'Club activity'],
+  ['Homeroom', 'History', 'Science', 'English', 'Mathematics', 'Music'],
+  ['Homeroom', 'Korean', 'Mathematics', 'English', 'Physical Education', 'Class meeting']
+];
+function makeTimetableDay(day, lessons) {
+  return {
+    day,
+    lessons: lessons.map(([start, end, subject, teacher, mark]) => [
+      start, end, subject, teacher,
+      mark || subject.split(/\s+/).map(word => word[0]).slice(0, 2).join('')
+    ])
+  };
+}
 const TIMETABLE = [
-  { day: 'Monday', lessons: [['07:45', 'Homeroom', 'Ms. Kim', 'H'], ['09:00', 'Mathematics', 'Mr. Lee', 'M'], ['10:00', 'English', 'Ms. Park', 'E'], ['11:00', 'Science', 'Mr. Choi', 'S'], ['13:00', 'Korean', 'Ms. Jung', 'K'], ['14:00', 'Art & Design', 'Ms. Han', 'A']] },
-  { day: 'Tuesday', lessons: [['07:45', 'Homeroom', 'Ms. Kim', 'H'], ['09:00', 'English', 'Ms. Park', 'E'], ['10:00', 'Mathematics', 'Mr. Lee', 'M'], ['11:00', 'History', 'Mr. Seo', 'H'], ['13:00', 'Physical Education', 'Mr. Kang', 'P'], ['14:00', 'Science', 'Mr. Choi', 'S']] },
-  { day: 'Wednesday', lessons: [['07:45', 'Homeroom', 'Ms. Kim', 'H'], ['09:00', 'Science', 'Mr. Choi', 'S'], ['10:00', 'Korean', 'Ms. Jung', 'K'], ['11:00', 'Mathematics', 'Mr. Lee', 'M'], ['13:00', 'English', 'Ms. Park', 'E'], ['14:00', 'Club activity', 'Various', 'C']] },
-  { day: 'Thursday', lessons: [['07:45', 'Homeroom', 'Ms. Kim', 'H'], ['09:00', 'History', 'Mr. Seo', 'H'], ['10:00', 'Science', 'Mr. Choi', 'S'], ['11:00', 'English', 'Ms. Park', 'E'], ['13:00', 'Mathematics', 'Mr. Lee', 'M'], ['14:00', 'Music', 'Ms. Lim', '♪']] },
-  { day: 'Friday', lessons: [['07:45', 'Homeroom', 'Ms. Kim', 'H'], ['09:00', 'Korean', 'Ms. Jung', 'K'], ['10:00', 'Mathematics', 'Mr. Lee', 'M'], ['11:00', 'English', 'Ms. Park', 'E'], ['13:00', 'Physical Education', 'Mr. Kang', 'P'], ['14:00', 'Class meeting', 'Ms. Kim', '♡']] }
+  makeTimetableDay('Monday', [
+    ['07:45', '08:25', 'ҮНДЭСНИЙ БИЧИГ', 'РЭГЗЭНХАНД'],
+    ['08:30', '09:10', 'ҮНДЭСНИЙ БИЧИГ', 'РЭГЗЭНХАНД'],
+    ['09:15', '09:55', 'МАТЕМАТИК', 'ОЮУНДАРЬ'],
+    ['10:05', '10:45', 'МАТЕМАТИК', 'ОЮУНДАРЬ'],
+    ['10:50', '11:30', 'НИЙГЭМ СУДЛАЛ', 'ДОЛГОРСҮРЭН'],
+    ['11:35', '12:15', 'НИЙГЭМ СУДЛАЛ', 'ДОЛГОРСҮРЭН'],
+    ['12:20', '13:00', 'АНГЛИ ХЭЛ СОНГОН', 'ЖАВХЛАНТУЯА'],
+    ['12:20', '13:00', 'НИЙГЭМ СОНГОН', 'СҮРЭНХҮҮ']
+  ]),
+  makeTimetableDay('Tuesday', [
+    ['07:45', '08:25', 'ФИЗИК', 'ӨЛЗИЙБАТ'],
+    ['08:30', '09:10', 'ФИЗИК', 'ӨЛЗИЙБАТ'],
+    ['09:15', '09:55', 'ХИМИ', 'АЛТАНГЭРЭЛ'],
+    ['10:05', '10:45', 'ХИМИ', 'АЛТАНГЭРЭЛ'],
+    ['10:50', '11:30', 'МАТЕМАТИК', 'ОЮУНДАРЬ'],
+    ['11:35', '12:15', 'БИЕИЙН ТАМИР', 'БАТНАСАН'],
+    ['12:20', '13:00', 'МОНГОЛ ХЭЛ, БИЧИГ СОНГОН', 'РЭГЗЭНХАНД'],
+    ['12:20', '13:00', 'НИЙГЭМ СОНГОН', 'СҮРЭНХҮҮ'],
+    ['13:15', '13:55', 'ХИМИ СОНГОН', 'АЛТАНГЭРЭЛ'],
+    ['13:15', '13:55', 'НИЙГЭМ СОНГОН', 'СҮРЭНХҮҮ']
+  ]),
+  makeTimetableDay('Wednesday', [
+    ['07:45', '08:25', 'ГАЗАРЗҮЙ', 'БАТНАСАН'],
+    ['08:30', '09:10', 'ГАЗАРЗҮЙ', 'БАТНАСАН'],
+    ['09:15', '09:55', 'ТҮҮХ', 'ДОЛГОРСҮРЭН'],
+    ['10:05', '10:45', 'БИОЛОГИ', 'ОТГОН-ЭРДЭНЭ'],
+    ['10:50', '11:30', 'БИОЛОГИ', 'ОТГОН-ЭРДЭНЭ'],
+    ['11:35', '12:15', 'ФИЗИК СОНГОН', 'ӨЛЗИЙБАТ'],
+    ['11:35', '12:15', 'БИОЛОГИ СОНГОН', 'ОТГОН-ЭРДЭНЭ'],
+    ['12:20', '13:00', 'МАТЕМАТИК СОНГОН', 'ЦЭРЭНПҮНЦАГ']
+  ]),
+  makeTimetableDay('Thursday', [
+    ['07:45', '08:25', 'АНГЛИ ХЭЛ', 'СОЛОНГО'],
+    ['08:30', '09:10', 'АНГЛИ ХЭЛ', 'СОЛОНГО'],
+    ['09:15', '09:55', 'ЭРҮҮЛ МЭНД', 'ОЮУНСҮРЭН'],
+    ['10:05', '10:45', 'ИРГЭНИЙ ЁС ЗҮЙН БОЛОВСРОЛ', 'ДОЛГОРСҮРЭН'],
+    ['10:50', '11:30', 'ИРГЭНИЙ ЁС ЗҮЙН БОЛОВСРОЛ', 'ДОЛГОРСҮРЭН'],
+    ['12:20', '13:00', 'МЭДЭЭЛЭЛ ТЕХНОЛОГИ СОНГОН', 'БАТЦЭЦЭГ'],
+    ['12:20', '13:00', 'БИЗНЕС СОНГОН', 'СҮРЭНХҮҮ']
+  ]),
+  makeTimetableDay('Friday', [
+    ['07:45', '08:25', 'МЭДЭЭЛЭЛ ЗҮЙ', 'БАТЦЭЦЭГ'],
+    ['08:30', '09:10', 'БИЕИЙН ТАМИР', 'БАТНАСАН'],
+    ['09:15', '09:55', 'МОНГОЛ ХЭЛ', 'РЭГЗЭНХАНД'],
+    ['10:05', '10:45', 'УРАН ЗОХИОЛ', 'РЭГЗЭНХАНД'],
+    ['10:50', '11:30', 'ДИЗАЙН, ЗУРАГ ЗҮЙ ТЕХНОЛОГИ', 'ИТГЭЛ'],
+    ['11:35', '12:15', 'АНГЛИ ХЭЛ', 'СОЛОНГО']
+  ])
 ];
 const DEFAULT_ACTIVITIES = [
-  { title: 'Little Green Club', category: 'ENVIRONMENT', date: 'Every other Wednesday', description: 'Small hands, greener halls. Join us to care for our classroom plants and school garden.', emoji: '🌱', members: 8 },
-  { title: 'After-school Badminton', category: 'SPORTS', date: 'Tuesdays · 3:30 PM', description: 'A friendly game, a little movement, and lots of laughter after the last bell.', emoji: '🏸', members: 12 },
-  { title: 'Class 10G Book Circle', category: 'CULTURE', date: 'Fridays · Lunch break', description: 'Bring a book you love. Read together, share a thought, and discover something new.', emoji: '📚', members: 9 }
+  { title: 'Намрын Спартакад', category: 'SPORTS', date: '2026.09.28–10.01', description: 'Сургуулийн намрын спортын тэмцээн.', emoji: '🏅', members: 0 },
+  { title: 'Урлагийн наадмын бэлтгэл', category: 'ARTS', date: '2026.11.30–12.06', description: 'Урлагийн наадамд бэлтгэх хугацаа.', emoji: '🎨', members: 0 },
+  { title: 'Урлагийн наадам', category: 'ARTS', date: '2026.12.07–08', description: 'Сургуулийн урлагийн наадам.', emoji: '🎭', members: 0 },
+  { title: 'DIAMOND-2027 хувцас загварын тэмцээн', category: 'ARTS', date: '2027.02.17–19', description: 'Хувцас загварын тэмцээн.', emoji: '💎', members: 0 },
+  { title: 'Волейболын тэмцээн', category: 'SPORTS', date: '2026.12.21–23', description: 'Сургуулийн волейболын тэмцээн.', emoji: '🏐', members: 0 },
+  { title: 'Сагсан бөмбөгийн тэмцээн', category: 'SPORTS', date: '2027.03.22–24', description: 'Сургуулийн сагсан бөмбөгийн тэмцээн.', emoji: '🏀', members: 0 },
+  { title: 'Дээлтэй монгол хүүхэд', category: 'CULTURE', date: '2027.02.03–05', description: 'Дээлтэй монгол хүүхэд арга хэмжээ.', emoji: '🧵', members: 0 },
+  { title: 'Төгсөлтийн баяр', category: 'COMMUNITY', date: '2027 оны 5-р сарын 4-р долоо хоног', description: 'Төгсөлтийн баяр.', emoji: '🎓', members: 0 },
+  { title: 'Анги дэвших шалгалт', category: 'COMMUNITY', date: '2027 оны 6-р сарын 1–2-р долоо хоног', description: 'Анги дэвших шалгалт.', emoji: '📝', members: 0 }
 ];
+const LEGACY_ACTIVITY_TITLES = ['Little Green Club', 'After-school Badminton', 'Class 10G Book Circle'];
+const ACTIVITY_SCHEDULE_VERSION = 1;
 const DEFAULT_CLEANING = [
-  { date: 'Dec 1 – 5', label: 'This week', title: 'Windows & sills', description: 'Wipe windows, tidy the sill plants', team: ['Аминхайр', 'Бадрах', 'Буян-Арвижих'], done: false },
-  { date: 'Dec 8 – 12', label: 'Next week', title: 'Bookshelves & reading corner', description: 'Dust shelves, straighten shared books', team: ['Анар', 'Маралмаа', 'Бүжмаа'], done: false },
-  { date: 'Dec 15 – 19', label: 'Coming up', title: 'Desks & chair legs', description: 'Wipe down desks and check chair feet', team: ['Баасансүрэн', 'Ган-Очир', 'Мишээл З.'], done: false },
-  { date: 'Dec 22 – 26', label: 'Coming up', title: 'Classroom supplies', description: 'Sort shared stationery and art supplies', team: ['Бархасвадь', 'Гэгээнбилэг', 'Бадрах'], done: false },
-  { date: 'Dec 29 – Jan 2', label: 'Coming up', title: 'Floors & classroom plants', description: 'Sweep under desks and water class plants', team: ['Гималай', 'Даваажаргал', 'Булган'], done: false },
-  { date: 'Jan 5 – 9', label: 'Coming up', title: 'Board & classroom doors', description: 'Clean the board and wipe door handles', team: ['Машчухал', 'Номин-Учралт', 'Номуунзаяа'], done: false }
+  { date: '', label: '1-р ээлж', title: 'Их цэвэрлэгээ', description: 'Ээлжийн сурагчид', team: ['Хангал', 'Хулан', 'Энэрлэн', 'Хүслэн', 'Баасансүрэн', 'Гималай', 'Сэргэлэнбаяр', 'Мишээл Т.'], done: false },
+  { date: '', label: '2-р ээлж', title: 'Их цэвэрлэгээ', description: 'Ээлжийн сурагчид', team: ['Машчухал', 'Мөнхбаяр', 'Мөнхзолбоо', 'Орчлонт', 'Гэгээнбилэг', 'Номуунзаяа', 'Ялгуун', 'Энх-Үжин'], done: false },
+  { date: '', label: '3-р ээлж', title: 'Их цэвэрлэгээ', description: 'Ээлжийн сурагчид', team: ['Содбилэг', 'Ууганзаяа', 'Даваажаргал', 'Цасангуа', 'Энхсарнай', 'Цэдэндамба', 'Тэмүүн', 'Номин-Учралт'], done: false },
+  { date: '', label: '4-р ээлж', title: 'Их цэвэрлэгээ', description: 'Ээлжийн сурагчид', team: ['Мишээл Х.', 'Хангай', 'Бархасвадь', 'Анар', 'Булган', 'Бадрах', 'Маралмаа', 'Эгшиглэн'], done: false },
+  { date: '', label: '5-р ээлж', title: 'Их цэвэрлэгээ', description: 'Ээлжийн сурагчид', team: ['Буян-Арвижих', 'Мишээл З.', 'Солонго', 'Төгөлдөр', 'Ундрам', 'Энхжин', 'Тэлмүүн', 'Ган-Очир'], done: false }
 ];
+const LEGACY_CLEANING_TITLES = ['Windows & sills', 'Bookshelves & reading corner', 'Desks & chair legs', 'Classroom supplies', 'Floors & classroom plants', 'Board & classroom doors'];
+const CLEANING_ROSTER_VERSION = 1;
 
 const STORAGE_KEY = 'class10g-data-v1';
 const LANGUAGE_KEY = 'class10g-language';
@@ -226,10 +303,13 @@ const TRANSLATIONS = {
   'Explore activities ↗': 'Үйл ажиллагаатай танилцах ↗',
   'FIVE DAYS, ONE CLASS': 'ТАВАН ӨДӨР, НЭГ АНГИ',
   'Class timetable': 'Хичээлийн хуваарь',
+  'Period 7': '7-р цаг',
+  'Period 8': '8-р цаг',
+  'Period 9': '9-р цаг',
   'A steady rhythm for the week, with a little room to grow.': 'Долоо хоногийн хичээлийн хуваарь.',
   'Room 204': '204-р өрөө',
   'Monday to Friday': 'Даваагаас Баасан',
-  'Homeroom begins at 8:40 AM': 'Өглөөний анги 07:45-д эхэлнэ',
+  'Class periods: 07:45–14:40': 'Хичээлийн цаг: 07:45–14:40',
   'lessons · Room 204': 'хичээл · 204-р өрөө',
   'Monday': 'Даваа',
   'Tuesday': 'Мягмар',
@@ -291,11 +371,29 @@ const TRANSLATIONS = {
   'FIND YOUR PLACE': 'СУУДЛАА ОЛООРОЙ',
   'A little map of our classroom. Seats are arranged from the front.': 'Манай ангийн суудлын зураг. Суудлыг урдаас нь харуулав.',
   'Choose a name to update a seat': 'Нэр сонгож суудлыг өөрчилнө үү',
+  'Choose a day': 'Өдөр сонгоно уу',
+  'Desk number': 'Ширээний дугаар',
+  'Branch': 'Салаа',
+  'Seat count': 'Суудлын тоо',
+  'Branch count': 'Салааны тоо',
+  'Add desk': 'Ширээ нэмэх',
+  'Remove desk': 'Ширээ устгах',
+  'Desk number updated.': 'Ширээний дугаар шинэчлэгдлээ.',
+  'Desk added.': 'Ширээ нэмлээ.',
+  'Desk removed.': 'Ширээ хаслаа.',
+  'Seat count updated.': 'Суудлын тоог шинэчиллээ.',
+  'Seat branches updated.': 'Салааны тоог шинэчиллээ.',
+  'Desk branch updated.': 'Ширээний салааг шинэчиллээ.',
+  'Desk numbers must be unique.': 'Ширээний дугаар давхцах ёсгүй.',
+  'Please enter a valid desk number.': 'Ширээний зөв дугаар оруулна уу.',
+  'At least one desk must remain.': 'Дор хаяж нэг ширээ үлдээх шаардлагатай.',
+  'There is not enough room to move students from this desk. Add seats or another desk first.': 'Энэ ширээнээс сурагчдыг шилжүүлэх зай хүрэлцэхгүй байна. Эхлээд суудал эсвэл ширээ нэмнэ үү.',
+  'There is no empty seat. Add a desk or seat to make room.': 'Сул суудал алга. Ширээ эсвэл суудал нэмж зай гаргана уу.',
   'WHITEBOARD · FRONT OF CLASS': 'САМБАР · АНГИЙН ӨМНӨ ХЭСЭГ',
   'SEAT ': 'СУУДАЛ ',
   'DESK ': 'ШИРЭЭ ',
   'Open seat': 'Сул суудал',
-  ' columns × ': ' багана × ',
+  ' branches × ': ' салаа × ',
   ' desks · ': ' ширээ · ',
   ' seats': ' суудал',
   ' classmates · ': ' сурагч · ',
@@ -411,6 +509,7 @@ const TRANSLATIONS = {
   'Administrator accounts': 'Администраторын бүртгэл',
   'Choose a valid accent color.': 'Зөв өнгө сонгоно уу.',
   'Enter a valid time in 24-hour format, such as 07:45.': 'Цагийг 24 цагийн форматаар оруулна уу. Жишээ: 07:45.',
+  'The end time must be after the start time.': 'Дуусах цаг нь эхлэх цагаас хойш байх ёстой.',
   'Attendance time saved.': 'Ирцийн цаг хадгалагдлаа.',
   'Login and sidebar customization saved.': 'Нэвтрэх хэсэг болон цэсний тохиргоо хадгалагдлаа.',
   'Page customization saved.': 'Хуудасны тохиргоо хадгалагдлаа.',
@@ -448,7 +547,6 @@ const TRANSLATIONS = {
   'Announcement': 'Зар',
   'Front of classroom': 'Ангийн урд хэсэг',
   'Teacher desk label': 'Багшийн ширээний нэр',
-  'Seat columns': 'Суудлын баганын тоо',
   'Accent color': 'Өргөлтийн өнгө',
   'Sage green': 'Ногоон',
   'Ocean blue': 'Цэнхэр',
@@ -469,7 +567,7 @@ const TRANSLATIONS = {
   'COMMUNITY': 'ХАМТ ОЛОН',
   'ARTS': 'УРЛАГ',
   'Please enter a unique name.': 'Давхцаагүй нэр оруулна уу.',
-  'Seat columns must be between 3 and 10.': 'Суудлын баганын тоо 3–10-ын хооронд байна.',
+  'Seat branches must be between 1 and 6.': 'Салааны тоо 1–6 хооронд байна.',
   'Enter two different, non-empty access codes.': 'Хоёр өөр, хоосон биш нэвтрэх код оруулна уу.',
   'Enter a participant count within the class size.': 'Сонирхогчдын тоо ангийн сурагчдын тооноос хэтрэхгүй байна.',
   'Choose assigned students from the current class roster.': 'Одоогийн сурагчдын нэрсээс сонгоно уу.',
@@ -534,6 +632,7 @@ const TRANSLATIONS = {
   'Add a class to the weekly timetable.': 'Долоо хоногийн хуваарьт хичээл нэмнэ үү.',
   'Day': 'Өдөр',
   'Start time': 'Эхлэх цаг',
+  'End time': 'Дуусах цаг',
   'Subject or activity': 'Хичээл эсвэл үйл ажиллагаа',
   'Teacher or room': 'Багш эсвэл өрөө',
   'Short label': 'Товч тэмдэглэгээ',
@@ -560,6 +659,7 @@ const originalAttributes = new WeakMap();
 const state = {
   currentUser: null,
   activePage: 'overview',
+  timetableDayIndex: new Date().getDay() >= 1 && new Date().getDay() <= 5 ? new Date().getDay() - 1 : 0,
   attendanceFilter: 'all',
   phoneSearch: '',
   language: 'mn',
@@ -570,7 +670,12 @@ const state = {
 
 function translateText(value) {
   if (state.language !== 'mn') return value;
-  return TRANSLATION_ENTRIES.reduce((text, [english, mongolian]) => text.split(english).join(mongolian), value);
+  return TRANSLATION_ENTRIES.reduce((text, [english, mongolian]) => {
+    if (english === 'AM' || english === 'PM') {
+      return text.replace(new RegExp(`\\b${english}\\b`, 'g'), mongolian);
+    }
+    return text.split(english).join(mongolian);
+  }, value);
 }
 function translateTree(root) {
   const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
@@ -652,27 +757,67 @@ function createAccountCodes(students, admins, existing = {}, legacy = {}) {
   });
   return codes;
 }
-function normalizeSeating(savedSeating, students) {
-  const seating = Array(TOTAL_SEATS).fill('');
-  const assigned = new Set();
-  if (Array.isArray(savedSeating)) {
-    savedSeating.slice(0, TOTAL_SEATS).forEach((value, index) => {
-      const name = String(value || '').trim();
-      if (students.includes(name) && !assigned.has(name)) {
-        seating[index] = name;
-        assigned.add(name);
-      }
-    });
-  }
-  students.forEach(name => {
-    if (assigned.has(name)) return;
-    const emptySeat = seating.indexOf('');
-    if (emptySeat !== -1) {
-      seating[emptySeat] = name;
-      assigned.add(name);
-    }
+function createInitialAccountCodes(students, adminCode = '12340') {
+  const studentCodes = Object.fromEntries(students.map((name, index) => [
+    name, String(index + 1).padStart(3, '0')
+  ]));
+  const reservedCodes = new Set(Object.values(studentCodes));
+  const uniqueAdminCode = adminCode && !reservedCodes.has(String(adminCode))
+    ? String(adminCode)
+    : '12340';
+  return { student: studentCodes, admin: { admin: uniqueAdminCode } };
+}
+function normalizeColumnCount(value) {
+  const count = Number(value);
+  return Number.isInteger(count) && count > 0
+    ? Math.min(count, MAX_DESK_COLUMNS)
+    : INITIAL_DESK_COLUMNS;
+}
+function seatingCapacity(desks) {
+  return desks.reduce((total, desk) => total + desk.seats.length, 0);
+}
+function createDefaultDesks() {
+  return Array.from({ length: INITIAL_DESKS_PER_COLUMN * INITIAL_DESK_COLUMNS }, (_, deskIndex) => ({
+    number: deskIndex + 1,
+    column: Math.floor(deskIndex / INITIAL_DESKS_PER_COLUMN) + 1,
+    seats: Array(INITIAL_SEATS_PER_DESK).fill('')
+  }));
+}
+function normalizeDesks(savedDesks, savedSeating, students, columnCount) {
+  const desks = Array.isArray(savedDesks) && savedDesks.length
+    ? savedDesks.map((value, index) => {
+        const desk = value && typeof value === 'object' ? value : {};
+        const number = Number(desk.number);
+        const column = Number(desk.column);
+        const rawSeats = Array.isArray(desk.seats) ? desk.seats : Array(INITIAL_SEATS_PER_DESK).fill('');
+        const seatCount = Math.max(1, Math.min(MAX_SEATS_PER_DESK, rawSeats.length));
+        return {
+          number: Number.isInteger(number) && number > 0 ? number : index + 1,
+          column: Number.isInteger(column) && column > 0 ? Math.min(columnCount, column) : index % columnCount + 1,
+          seats: Array.from({ length: seatCount }, (_, seatIndex) => String(rawSeats[seatIndex] || '').trim())
+        };
+      })
+    : Array.from({ length: INITIAL_DESKS_PER_COLUMN * INITIAL_DESK_COLUMNS }, (_, deskIndex) => ({
+        number: deskIndex + 1,
+        column: Math.floor(deskIndex / INITIAL_DESKS_PER_COLUMN) % columnCount + 1,
+        seats: Array.from({ length: INITIAL_SEATS_PER_DESK }, (_, seatIndex) =>
+          Array.isArray(savedSeating) ? String(savedSeating[deskIndex * INITIAL_SEATS_PER_DESK + seatIndex] || '').trim() : ''
+        )
+      }));
+  const usedNumbers = new Set();
+  desks.forEach(desk => {
+    while (usedNumbers.has(desk.number)) desk.number += 1;
+    usedNumbers.add(desk.number);
   });
-  return seating;
+  const assigned = new Set();
+  desks.forEach(desk => {
+    desk.seats = desk.seats.map(name => {
+      if (!students.includes(name) || assigned.has(name)) return '';
+      assigned.add(name);
+      return name;
+    });
+  });
+  return desks;
 }
 function makeDefaultData() {
   const today = attendanceDateToday();
@@ -687,16 +832,20 @@ function makeDefaultData() {
   return {
     students: DEFAULT_STUDENTS.slice(),
     admins: DEFAULT_ADMINS.slice(),
+    accountSetupVersion: ACCOUNT_SETUP_VERSION,
+    seatingLayoutVersion: SEATING_LAYOUT_VERSION,
     studentInfo: Object.fromEntries(DEFAULT_STUDENTS.map(name => [name, { phoneNumber: '' }])),
     settings: { ...DEFAULT_SETTINGS },
-    accountCodes: createAccountCodes(DEFAULT_STUDENTS, DEFAULT_ADMINS, {}, { admin: '12340', student: '001' }),
+    accountCodes: createInitialAccountCodes(DEFAULT_STUDENTS),
     attendance: { [today]: attendance },
     attendanceTimes: { [today]: attendanceTimes },
     phoneStatus: { [today]: phones },
     activities: DEFAULT_ACTIVITIES.map(activity => ({ ...activity })),
+    activityScheduleVersion: ACTIVITY_SCHEDULE_VERSION,
+    cleaningRosterVersion: CLEANING_ROSTER_VERSION,
     cleaning: DEFAULT_CLEANING.map(item => ({ ...item, team: item.team.slice() })),
     timetable: TIMETABLE.map(day => ({ day: day.day, lessons: day.lessons.map(lesson => lesson.slice()) })),
-    seating: normalizeSeating(DEFAULT_STUDENTS, DEFAULT_STUDENTS),
+    desks: createDefaultDesks(),
     customization: {
       pages: {},
       shell: {
@@ -719,6 +868,7 @@ function loadData() {
     }
     const saved = JSON.parse(raw);
     const defaults = makeDefaultData();
+    const shouldMigrateAccounts = saved.accountSetupVersion !== ACCOUNT_SETUP_VERSION;
     const savedStudents = Array.isArray(saved.students)
       ? [...new Set(saved.students.map(name => String(name).trim()).filter(Boolean))]
       : [];
@@ -727,9 +877,14 @@ function loadData() {
     const students = isLegacyRoster
       ? defaults.students
       : savedStudents.length ? savedStudents : defaults.students;
-    const admins = Array.isArray(saved.admins) && saved.admins.length
+    const admins = !shouldMigrateAccounts && Array.isArray(saved.admins) && saved.admins.length
       ? [...new Set(saved.admins.map(name => String(name).trim()).filter(Boolean))]
       : defaults.admins;
+    const previousAdminName = Array.isArray(saved.admins)
+      ? saved.admins.includes('admin') ? 'admin' : saved.admins[0]
+      : '';
+    const previousAdminCode = saved.accountCodes && saved.accountCodes.admin
+      && saved.accountCodes.admin[previousAdminName];
     const attendance = saved.attendance && typeof saved.attendance === 'object'
       ? { ...saved.attendance } : { ...defaults.attendance };
     const today = attendanceDateToday();
@@ -754,40 +909,82 @@ function loadData() {
       const info = saved.studentInfo && saved.studentInfo[name] || {};
       return [name, { phoneNumber: String(info.phoneNumber || info.phone || '').trim() }];
     }));
+    const shouldMigrateSeatingLayout = saved.seatingLayoutVersion !== SEATING_LAYOUT_VERSION;
+    const seatColumns = shouldMigrateSeatingLayout
+      ? INITIAL_DESK_COLUMNS
+      : normalizeColumnCount(saved.settings && saved.settings.seatColumns);
+    const shouldMigrateActivities = saved.activityScheduleVersion !== ACTIVITY_SCHEDULE_VERSION;
+    const savedActivities = Array.isArray(saved.activities) ? saved.activities : [];
+    const retainedActivities = savedActivities.filter(activity => !LEGACY_ACTIVITY_TITLES.includes(activity.title));
+    const activities = shouldMigrateActivities
+      ? [
+          ...defaults.activities.map(activity =>
+            retainedActivities.find(existing => existing.title === activity.title) || activity
+          ),
+          ...retainedActivities.filter(activity =>
+            !defaults.activities.some(defaultActivity => defaultActivity.title === activity.title)
+          )
+        ]
+      : Array.isArray(saved.activities) ? saved.activities : defaults.activities;
+    const shouldMigrateCleaning = saved.cleaningRosterVersion !== CLEANING_ROSTER_VERSION;
+    const savedCleaning = Array.isArray(saved.cleaning) ? saved.cleaning : [];
+    const retainedCleaning = shouldMigrateCleaning
+      ? savedCleaning.filter(item => !LEGACY_CLEANING_TITLES.includes(item.title))
+      : savedCleaning;
+    const cleaning = (shouldMigrateCleaning
+      ? [...defaults.cleaning, ...retainedCleaning]
+      : Array.isArray(saved.cleaning) ? saved.cleaning : defaults.cleaning
+    ).map(item => ({
+      ...item,
+      team: Array.isArray(item.team)
+        ? item.team.map(name => {
+            const index = LEGACY_STUDENTS.indexOf(name);
+            return isLegacyRoster && index !== -1 ? DEFAULT_STUDENTS[index] : name;
+          })
+        : []
+    }));
+    const isPreviousSampleTimetable = Array.isArray(saved.timetable)
+      && saved.timetable.length === LEGACY_SAMPLE_SUBJECTS.length
+      && saved.timetable.every((day, dayIndex) => {
+        const subjects = Array.isArray(day.lessons)
+          ? day.lessons.map(lesson => lesson.length >= 5 ? lesson[2] : lesson[1])
+          : [];
+        const previousSubjects = LEGACY_SAMPLE_SUBJECTS[dayIndex];
+        return previousSubjects.every((subject, index) => subjects[index] === subject)
+          && subjects.slice(previousSubjects.length).every((subject, index) => subject === `Period ${previousSubjects.length + index + 1}`);
+      });
     const loadedData = {
       students,
       admins,
+      accountSetupVersion: ACCOUNT_SETUP_VERSION,
+      seatingLayoutVersion: SEATING_LAYOUT_VERSION,
       studentInfo,
-      settings: { ...defaults.settings, ...(saved.settings || {}), seatColumns: DESK_COLUMNS },
-      accountCodes: createAccountCodes(students, admins, saved.accountCodes || {}, saved.accessCodes || {}),
+      settings: { ...defaults.settings, ...(saved.settings || {}), seatColumns },
+      accountCodes: shouldMigrateAccounts
+        ? createInitialAccountCodes(students, previousAdminCode)
+        : createAccountCodes(students, admins, saved.accountCodes || {}, saved.accessCodes || {}),
       attendance,
       attendanceTimes,
       phoneStatus,
-      activities: Array.isArray(saved.activities) ? saved.activities : defaults.activities,
-      cleaning: Array.isArray(saved.cleaning)
-        ? saved.cleaning.map(item => ({
-            ...item,
-            team: Array.isArray(item.team)
-              ? item.team.map(name => {
-                  const index = LEGACY_STUDENTS.indexOf(name);
-                  return isLegacyRoster && index !== -1 ? DEFAULT_STUDENTS[index] : name;
-                })
-              : []
-          }))
-        : defaults.cleaning,
-      timetable: Array.isArray(saved.timetable)
-        ? saved.timetable.map(day => ({
-            ...day,
-            lessons: Array.isArray(day.lessons)
-              ? day.lessons.map(lesson => {
-                  const updated = lesson.slice();
-                  if (updated[1] === 'Homeroom' && updated[0] === '08:40') updated[0] = '07:45';
-                  return updated;
-                })
-              : []
-          }))
+      activities,
+      activityScheduleVersion: ACTIVITY_SCHEDULE_VERSION,
+      cleaning,
+      cleaningRosterVersion: CLEANING_ROSTER_VERSION,
+      timetable: isPreviousSampleTimetable
+        ? defaults.timetable
+        : Array.isArray(saved.timetable)
+        ? saved.timetable.map(day => {
+            const lessons = Array.isArray(day.lessons) ? day.lessons.map((lesson, index) => {
+              if (lesson.length >= 5) return lesson.slice();
+              const [start, end] = PERIOD_TIMES[index] || [lesson[0], lesson[0]];
+              return [start, end, lesson[1] || `Period ${index + 1}`, lesson[2] || '', lesson[3] || String(index + 1)];
+            }) : [];
+            return { ...day, lessons };
+          })
         : defaults.timetable,
-      seating: normalizeSeating(saved.seating, students),
+      desks: shouldMigrateSeatingLayout
+        ? createDefaultDesks()
+        : normalizeDesks(saved.desks, saved.seating, students, seatColumns),
       customization: {
         pages: saved.customization && saved.customization.pages && typeof saved.customization.pages === 'object'
           ? saved.customization.pages : {},
@@ -809,10 +1006,24 @@ function loadData() {
       && students.every(name => savedStudentCodes[name])
       && admins.every(name => savedAdminCodes[name]);
     const hasStudentInfo = students.every(name => saved.studentInfo && saved.studentInfo[name]);
-    const needsMigration = !hasUniqueCodes || !hasStudentInfo || !saved.attendanceTimes
+    const hasNormalizedDesks = Array.isArray(saved.desks) && saved.desks.length > 0
+      && saved.desks.every(desk => desk && Number.isInteger(Number(desk.number))
+        && Number(desk.number) > 0
+        && Number.isInteger(Number(desk.column)) && Number(desk.column) > 0
+        && Number(desk.column) <= seatColumns
+        && Array.isArray(desk.seats) && desk.seats.length > 0
+        && desk.seats.length <= MAX_SEATS_PER_DESK);
+    const hasNormalizedTimetable = Array.isArray(saved.timetable)
+      && saved.timetable.length === defaults.timetable.length
+      && saved.timetable.every(day => Array.isArray(day.lessons)
+        && day.lessons.every(lesson => Array.isArray(lesson) && lesson.length >= 5));
+    const needsMigration = shouldMigrateAccounts || shouldMigrateSeatingLayout
+      || !hasUniqueCodes || !hasStudentInfo || !saved.attendanceTimes
       || !saved.customization || !saved.customization.shell || !saved.customization.pages
-      || !Array.isArray(saved.seating) || saved.seating.length !== TOTAL_SEATS
-      || !saved.settings || saved.settings.seatColumns !== DESK_COLUMNS;
+      || !hasNormalizedDesks
+      || !saved.settings || saved.settings.seatColumns !== seatColumns
+      || !hasNormalizedTimetable || isPreviousSampleTimetable
+      || shouldMigrateActivities || shouldMigrateCleaning;
     if (needsMigration) {
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(loadedData)); } catch (error) {
         console.error('Could not save migrated Class 10G data to local storage.', error);
@@ -1165,12 +1376,10 @@ function statCard(label, value, detail, icon) {
   return `<article class="stat-card"><div class="stat-top"><span>${label}</span><span class="stat-icon">${icon}</span></div><div class="stat-value">${value}</div><div class="stat-foot">${detail}</div></article>`;
 }
 function scheduleItem(lesson, index, compact = false, manage = false) {
-  const [time, subject, teacher, mark] = lesson;
-  const [hour, minute] = time.split(':').map(Number);
-  const timeLabel = `${hour % 12 || 12}:${String(minute).padStart(2, '0')}`;
-  const meridiem = hour < 12 ? 'AM' : 'PM';
+  const [start, end, subject, teacher, mark] = lesson;
   const dayIndex = manage ? data.timetable.findIndex(day => day.lessons.includes(lesson)) : -1;
-  return `<div class="today-class"><div class="time-block">${timeLabel}<small>${meridiem}</small></div><span class="subject-mark">${escapeHtml(mark)}</span><div class="today-class-copy"><strong>${escapeHtml(subject)}</strong><small>${escapeHtml(teacher)}${compact ? '' : ` · ${escapeHtml(data.settings.room)}`}</small></div>${manage ? `<button class="text-link edit-lesson" data-day="${dayIndex}" data-index="${index}">Edit lesson</button><button class="text-link remove-lesson" data-day="${dayIndex}" data-index="${index}" aria-label="Remove ${escapeHtml(subject)}">Remove</button>` : ''}</div>`;
+  const details = [teacher, compact ? '' : data.settings.room].filter(Boolean).join(' · ');
+  return `<div class="today-class"><div class="time-block">${escapeHtml(start)}<small>– ${escapeHtml(end)}</small></div><span class="subject-mark">${escapeHtml(mark)}</span><div class="today-class-copy"><strong>${escapeHtml(subject)}</strong><small>${escapeHtml(details)}</small></div>${manage ? `<button class="text-link edit-lesson" data-day="${dayIndex}" data-index="${index}">Edit lesson</button><button class="text-link remove-lesson" data-day="${dayIndex}" data-index="${index}" aria-label="Remove ${escapeHtml(subject)}">Remove</button>` : ''}</div>`;
 }
 function renderOverview() {
   const attendance = getAttendance(attendanceDateToday());
@@ -1205,12 +1414,18 @@ function renderOverview() {
     })}`;
 }
 function renderTimetable() {
-  const schedule = todaySchedule();
+  const today = todaySchedule();
   const isSchoolDay = new Date().getDay() >= 1 && new Date().getDay() <= 5;
+  const dayIndex = Math.min(Math.max(0, state.timetableDayIndex), data.timetable.length - 1);
+  const day = data.timetable[dayIndex];
+  const dayButtons = data.timetable.map((item, index) =>
+    `<button class="day-tab${index === dayIndex ? ' active' : ''}" type="button" role="tab" aria-selected="${index === dayIndex}" data-timetable-day="${index}">${escapeHtml(item.day)}</button>`
+  ).join('');
   return `${pageHeading('FIVE DAYS, ONE CLASS', 'Class timetable', 'A steady rhythm for the week, with a little room to grow.', isAdmin() ? '<button class="button button-primary button-small" id="add-lesson">＋ Add lesson</button>' : todayLabel())}
     ${renderPageSections('timetable', {
-      schedule: `<div class="toolbar"><div class="role-note"><span class="status-dot"></span> ${escapeHtml(data.settings.room)} <span>·</span> Monday to Friday</div><span class="role-note">Homeroom begins at 8:40 AM</span></div>
-      <div class="grid" style="gap:12px">${data.timetable.map(day => `<section class="panel timetable-day"><div class="panel-heading"><div><h2>${escapeHtml(day.day)}${isSchoolDay && day.day === schedule.day ? ' <span class="class-state">Today</span>' : ''}</h2><p>${day.lessons.length} lessons · ${escapeHtml(data.settings.room)}</p></div></div><div class="schedule-list">${day.lessons.map((lesson, index) => scheduleItem(lesson, index, false, isAdmin())).join('')}</div></section>`).join('')}</div>`
+      schedule: `<div class="toolbar"><div class="role-note"><span class="status-dot"></span> ${escapeHtml(data.settings.room)} <span>·</span> Monday to Friday</div><span class="role-note">Class periods: 07:45–14:40</span></div>
+      <div class="day-tabs" role="tablist" aria-label="Choose a day">${dayButtons}</div>
+      <section class="panel timetable-day"><div class="panel-heading"><div><h2>${escapeHtml(day.day)}${isSchoolDay && day.day === today.day ? ' <span class="class-state">Today</span>' : ''}</h2><p>${day.lessons.length} lessons · ${escapeHtml(data.settings.room)}</p></div></div><div class="schedule-list">${day.lessons.map((lesson, index) => scheduleItem(lesson, index, false, isAdmin())).join('')}</div></section>`
     })}`;
 }
 function renderAttendance() {
@@ -1411,21 +1626,96 @@ function downloadAttendanceReport() {
     showToast('Could not create the attendance PDF report.');
   }
 }
+function addDesk() {
+  const columnCounts = Array(data.settings.seatColumns).fill(0);
+  data.desks.forEach(desk => { columnCounts[desk.column - 1] += 1; });
+  const column = columnCounts.indexOf(Math.min(...columnCounts)) + 1;
+  const number = Math.max(0, ...data.desks.map(desk => desk.number)) + 1;
+  data.desks.push({ number, column, seats: Array(INITIAL_SEATS_PER_DESK).fill('') });
+  saveData(); renderPage(); showToast('Desk added.');
+}
+function removeDesk(index) {
+  if (data.desks.length <= 1) {
+    window.alert(translateText('At least one desk must remain.'));
+    return;
+  }
+  const removedDesk = data.desks[index];
+  if (!removedDesk) return;
+  const assignedStudents = removedDesk.seats.filter(Boolean);
+  const remainingDesks = data.desks.filter((_, deskIndex) => deskIndex !== index);
+  const availableSeats = remainingDesks.reduce((total, desk) => total + desk.seats.filter(name => !name).length, 0);
+  if (availableSeats < assignedStudents.length) {
+    window.alert(translateText('There is not enough room to move students from this desk. Add seats or another desk first.'));
+    return;
+  }
+  assignedStudents.forEach(name => {
+    const emptyDesk = remainingDesks.find(desk => desk.seats.includes(''));
+    emptyDesk.seats[emptyDesk.seats.indexOf('')] = name;
+  });
+  data.desks.splice(index, 1);
+  saveData(); renderPage(); showToast('Desk removed.');
+}
+function updateDeskSeatCount(index, seatCount) {
+  const desk = data.desks[index];
+  if (!desk || !Number.isInteger(seatCount) || seatCount < 1 || seatCount > MAX_SEATS_PER_DESK) return;
+  if (seatCount > desk.seats.length) {
+    desk.seats.push(...Array(seatCount - desk.seats.length).fill(''));
+  } else if (seatCount < desk.seats.length) {
+    const displacedStudents = desk.seats.slice(seatCount).filter(Boolean);
+    const retainedSeats = desk.seats.slice(0, seatCount);
+    const availableSeats = data.desks.reduce((total, otherDesk, deskIndex) => {
+      const seats = deskIndex === index ? retainedSeats : otherDesk.seats;
+      return total + seats.filter(name => !name).length;
+    }, 0);
+    if (availableSeats < displacedStudents.length) {
+      window.alert(translateText('There is not enough room to move students from this desk. Add seats or another desk first.'));
+      renderPage();
+      return;
+    }
+    desk.seats = retainedSeats;
+    displacedStudents.forEach(name => {
+      const emptyDesk = data.desks.find((otherDesk, deskIndex) =>
+        (deskIndex === index ? desk.seats : otherDesk.seats).includes('')
+      );
+      const seats = data.desks.indexOf(emptyDesk) === index ? desk.seats : emptyDesk.seats;
+      seats[seats.indexOf('')] = name;
+    });
+  }
+  saveData(); renderPage(); showToast('Seat count updated.');
+}
 function renderSeating() {
-  const desks = Array.from({ length: DESKS_PER_COLUMN * DESK_COLUMNS }, (_, deskIndex) => {
-    const firstSeatIndex = deskIndex * STUDENTS_PER_DESK;
-    const seatSlots = Array.from({ length: STUDENTS_PER_DESK }, (_, pairIndex) => {
-      const seatIndex = firstSeatIndex + pairIndex;
-      const name = data.seating[seatIndex] || '';
+  const capacity = seatingCapacity(data.desks);
+  const assignedCount = data.desks.reduce((total, desk) => total + desk.seats.filter(Boolean).length, 0);
+  const branchRows = new Map();
+  const deskRows = new Map();
+  data.desks.slice().sort((first, second) => first.number - second.number).forEach(desk => {
+    const row = (branchRows.get(desk.column) || 0) + 1;
+    branchRows.set(desk.column, row);
+    deskRows.set(desk, row);
+  });
+  const desks = data.desks.map((desk, deskIndex) => {
+    const seatSlots = desk.seats.map((name, seatIndex) => {
       const options = `<option value="" ${name ? '' : 'selected'}>Open seat</option>${STUDENTS.map(student => `<option value="${escapeHtml(student)}" ${student === name ? 'selected' : ''}>${escapeHtml(student)}</option>`).join('')}`;
-      return `<div class="desk-seat"><span class="seat-number">SEAT ${pairIndex === 0 ? 'A' : 'B'}</span>${name ? `<span class="seat-initial">${escapeHtml(initials(name)[0])}</span>` : '<span class="seat-initial seat-empty">·</span>'}${isAdmin() ? `<select class="seat-select" data-seat-index="${seatIndex}" aria-label="Student at desk ${deskIndex + 1}, seat ${pairIndex === 1 ? 'B' : 'A'}">${options}</select>` : `<span class="seat-name">${escapeHtml(name || 'Open seat')}</span>`}</div>`;
+      return `<div class="desk-seat"><span class="seat-number">SEAT ${seatIndex + 1}</span>${name ? `<span class="seat-initial">${escapeHtml(initials(name)[0])}</span>` : '<span class="seat-initial seat-empty">·</span>'}${isAdmin() ? `<select class="seat-select" data-desk-index="${deskIndex}" data-seat-index="${seatIndex}" aria-label="Student at desk ${desk.number}, seat ${seatIndex + 1}">${options}</select>` : `<span class="seat-name">${escapeHtml(name || 'Open seat')}</span>`}</div>`;
     }).join('');
-    return `<article class="desk"><span class="desk-number">DESK ${String(deskIndex + 1).padStart(2, '0')}</span><div class="desk-pair">${seatSlots}</div></article>`;
+    const columnOptions = Array.from({ length: data.settings.seatColumns }, (_, index) =>
+      `<option value="${index + 1}" ${desk.column === index + 1 ? 'selected' : ''}>${index + 1}</option>`
+    ).join('');
+    const seatCountOptions = Array.from({ length: MAX_SEATS_PER_DESK }, (_, index) =>
+      `<option value="${index + 1}" ${desk.seats.length === index + 1 ? 'selected' : ''}>${index + 1}</option>`
+    ).join('');
+    const deskHeading = isAdmin()
+      ? `<div class="desk-admin-heading"><label><span>Desk number</span><input class="desk-number-input" type="number" min="1" value="${desk.number}" data-desk-index="${deskIndex}" aria-label="Desk number"></label><button class="text-link remove-desk" type="button" data-desk-index="${deskIndex}" aria-label="Remove desk ${desk.number}">Remove</button></div><div class="desk-controls"><label>Branch<select class="desk-column-select" data-desk-index="${deskIndex}">${columnOptions}</select></label><label>Seat count<select class="desk-seat-count" data-desk-index="${deskIndex}">${seatCountOptions}</select></label></div>`
+      : `<span class="desk-number">DESK ${String(desk.number).padStart(2, '0')}</span>`;
+    return `<article class="desk" style="grid-column:${desk.column};grid-row:${deskRows.get(desk)}">${deskHeading}<div class="desk-pair" style="grid-template-columns:repeat(${Math.min(3, desk.seats.length)}, minmax(0, 1fr))">${seatSlots}</div></article>`;
   }).join('');
-  const frontLabel = `${DESK_COLUMNS} columns × ${DESKS_PER_COLUMN} desks · ${TOTAL_SEATS} seats`;
-  return `${pageHeading('FIND YOUR PLACE', 'Seating plan', 'A little map of our classroom. Seats are arranged from the front.', isAdmin() ? '<span class="role-note">Choose a name to update a seat</span>' : todayLabel())}
+  const frontLabel = `${data.settings.seatColumns} branches × ${data.desks.length} desks · ${capacity} seats`;
+  const seatingActions = isAdmin()
+    ? `<div class="seating-admin-actions"><label>Branch count<select id="seat-columns">${Array.from({ length: MAX_DESK_COLUMNS }, (_, index) => `<option value="${index + 1}" ${data.settings.seatColumns === index + 1 ? 'selected' : ''}>${index + 1}</option>`).join('')}</select></label><button class="button button-secondary button-small" id="add-desk" type="button">＋ Add desk</button></div>`
+    : todayLabel();
+  return `${pageHeading('FIND YOUR PLACE', 'Seating plan', 'A little map of our classroom. Seats are arranged from the front.', seatingActions)}
     ${renderPageSections('seating', {
-      plan: `<section class="seat-board"><div class="front-of-class"><div class="classroom-board">${escapeHtml(data.settings.seatingFront)}</div><div class="teacher-desk">${escapeHtml(data.settings.teacherDesk)}</div></div><div class="desk-grid">${desks}</div><div class="seat-legend"><span>${frontLabel}</span><span>${STUDENTS.length} classmates · ${data.seating.filter(Boolean).length}/${TOTAL_SEATS} seats assigned</span></div></section>`,
+      plan: `<section class="seat-board"><div class="front-of-class"><div class="classroom-board">${escapeHtml(data.settings.seatingFront)}</div><div class="teacher-desk">${escapeHtml(data.settings.teacherDesk)}</div></div><div class="desk-grid" style="grid-template-columns:repeat(${data.settings.seatColumns}, minmax(0, 1fr))">${desks}</div><div class="seat-legend"><span>${frontLabel}</span><span>${STUDENTS.length} classmates · ${assignedCount}/${capacity} seats assigned</span></div></section>`,
       note: `<section class="notice-panel"><span class="notice-mark">☺</span><div><strong>Good seat, good day.</strong><p>Please keep your area tidy and leave space for everyone to move around comfortably.</p></div></section>`
     })}`;
 }
@@ -1451,11 +1741,12 @@ function renderActivities() {
     })}`;
 }
 function renderCleaning() {
-  const cards = data.cleaning.map((item, index) => `<article class="rota-card"><div class="rota-day"><strong>${escapeHtml(item.label)}</strong><span>${escapeHtml(item.date)}</span></div><h3>${escapeHtml(item.title)}</h3><p>${escapeHtml(item.description)}</p><div class="rota-assignees">${item.team.map(name => `<span class="mini-avatar" title="${escapeHtml(name)}">${initials(name)[0]}</span>`).join('')}<small>${item.team.map(name => escapeHtml(name.split(' ')[0])).join(' · ')}</small></div><div class="rota-card-actions">${item.done ? statusPill('Done') : statusPill('Upcoming')}${isAdmin() ? `<button class="text-link cleaning-toggle" data-index="${index}">${item.done ? 'Mark upcoming' : 'Mark complete'}</button><button class="text-link edit-cleaning" data-index="${index}">Edit cleaning task</button><button class="text-link remove-cleaning" data-index="${index}">Remove</button>` : ''}</div></article>`).join('');
+  const cards = data.cleaning.map((item, index) => `<article class="rota-card"><div class="rota-day"><strong>${escapeHtml(item.label)}</strong>${item.date ? `<span>${escapeHtml(item.date)}</span>` : ''}</div><h3>${escapeHtml(item.title)}</h3><p>${escapeHtml(item.description)}</p><div class="rota-assignees">${item.team.map(name => `<span class="mini-avatar" title="${escapeHtml(name)}">${initials(name)[0]}</span>`).join('')}<small>${item.team.map(name => escapeHtml(name)).join(' · ')}</small></div><div class="rota-card-actions">${item.done ? statusPill('Done') : statusPill('Upcoming')}${isAdmin() ? `<button class="text-link cleaning-toggle" data-index="${index}">${item.done ? 'Mark upcoming' : 'Mark complete'}</button><button class="text-link edit-cleaning" data-index="${index}">Edit cleaning task</button><button class="text-link remove-cleaning" data-index="${index}">Remove</button>` : ''}</div></article>`).join('');
   const current = data.cleaning.find(item => !item.done) || data.cleaning[0] || { title: 'No cleaning scheduled', date: '', description: '', done: true };
+  const currentDetails = [current.date, current.description].filter(Boolean).join(' · ');
   return `${pageHeading('A SHARED LITTLE RITUAL', 'Cleaning rota', 'A lovely classroom is something we make together.', isAdmin() ? '<button class="button button-secondary button-small" id="add-cleaning">＋ Add schedule</button>' : todayLabel())}
     ${renderPageSections('cleaning', {
-      current: `<section class="cleaning-feature"><div class="cleaning-feature-copy"><span class="cleaning-illustration">✧</span><div><h2>${escapeHtml(current.title)}</h2><p>Next up · ${escapeHtml(current.date)} <span class="footer-divider">·</span> ${escapeHtml(current.description)}</p></div></div>${statusPill(current.done ? 'Done' : 'Upcoming')}</section>`,
+      current: `<section class="cleaning-feature"><div class="cleaning-feature-copy"><span class="cleaning-illustration">✧</span><div><h2>${escapeHtml(current.title)}</h2><p>Next up${currentDetails ? ` · ${escapeHtml(currentDetails)}` : ''}</p></div></div>${statusPill(current.done ? 'Done' : 'Upcoming')}</section>`,
       schedule: `<div class="grid rota-grid">${cards}</div>`
     })}`;
 }
@@ -1794,8 +2085,8 @@ function saveStudentName(index, name, phoneNumber, accessCode) {
     window.alert(translateText('Every account must have a different access code.'));
     return false;
   }
-  if (!previous && STUDENTS.length >= TOTAL_SEATS) {
-    window.alert(translateText('The classroom has reached its 54-seat capacity.'));
+  if (!previous && STUDENTS.length >= seatingCapacity(data.desks)) {
+    window.alert(translateText('There is no empty seat. Add a desk or seat to make room.'));
     return false;
   }
   if (previous) {
@@ -1813,7 +2104,9 @@ function saveStudentName(index, name, phoneNumber, accessCode) {
     for (const day of Object.values(data.phoneStatus)) {
       if (Object.prototype.hasOwnProperty.call(day, previous)) { day[name] = day[previous]; delete day[previous]; }
     }
-    data.seating = data.seating.map(student => student === previous ? name : student);
+    data.desks.forEach(desk => {
+      desk.seats = desk.seats.map(student => student === previous ? name : student);
+    });
     data.cleaning.forEach(item => { item.team = item.team.map(student => student === previous ? name : student); });
     if (state.currentUser && state.currentUser.role === 'student' && state.currentUser.name === previous) {
       state.currentUser.name = name;
@@ -1823,8 +2116,6 @@ function saveStudentName(index, name, phoneNumber, accessCode) {
     STUDENTS.push(name);
     data.studentInfo[name] = { phoneNumber: phoneNumber.trim() };
     data.accountCodes.student[name] = accessCode;
-    const emptySeat = data.seating.indexOf('');
-    if (emptySeat !== -1) data.seating[emptySeat] = name;
     getAttendance(attendanceDateToday())[name] = 'Present';
     Object.values(data.phoneStatus).forEach(day => { day[name] = false; });
   }
@@ -1891,7 +2182,9 @@ function removeAccount(kind, index) {
   if (!name || !window.confirm(translateText(`Remove ${name} from the class?`))) return;
   if (isStudent) {
     STUDENTS.splice(index, 1);
-    data.seating = data.seating.map(student => student === name ? '' : student);
+    data.desks.forEach(desk => {
+      desk.seats = desk.seats.map(student => student === name ? '' : student);
+    });
     delete data.studentInfo[name];
     delete data.accountCodes.student[name];
     Object.values(data.attendance).forEach(day => { delete day[name]; });
@@ -1924,7 +2217,7 @@ function openClassSettingsEditor() {
     formField('Accent color', 'accent', settings.accent, { select: [{ value: 'sage', label: 'Sage green' }, { value: 'ocean', label: 'Ocean blue' }, { value: 'lavender', label: 'Lavender' }] })
   ].join('');
   openModal('Edit class details', 'Customize your class identity, classroom, seating, and announcement.', fields, values => {
-    data.settings = { ...data.settings, ...values, seatColumns: DESK_COLUMNS };
+    data.settings = { ...data.settings, ...values };
     applyAccent(data.settings.accent);
     saveData(); renderPage(); showToast('Class details updated.');
   });
@@ -1939,18 +2232,25 @@ function openAnnouncementEditor() {
 }
 function openLessonEditor(dayIndex, lessonIndex = -1) {
   const dayOptions = data.timetable.map((day, index) => ({ value: String(index), label: day.day }));
-  const lesson = lessonIndex >= 0 ? data.timetable[dayIndex].lessons[lessonIndex] : ['15:00', '', '', ''];
-  const fields = `${formField('Day', 'day', String(dayIndex), { select: dayOptions })}${formField('Start time', 'time', lesson[0], { maxlength: 5, placeholder: '07:45' })}${formField('Subject or activity', 'subject', lesson[1])}${formField('Teacher or room', 'teacher', lesson[2])}${formField('Short label', 'mark', lesson[3], { maxlength: 2 })}`;
+  const lesson = lessonIndex >= 0 ? data.timetable[dayIndex].lessons[lessonIndex] : ['15:00', '15:40', '', '', ''];
+  const fields = `${formField('Day', 'day', String(dayIndex), { select: dayOptions })}${formField('Start time', 'time', lesson[0], { maxlength: 5, placeholder: '07:45' })}${formField('End time', 'endTime', lesson[1], { maxlength: 5, placeholder: '08:25' })}${formField('Subject or activity', 'subject', lesson[2])}${formField('Teacher or room', 'teacher', lesson[3])}${formField('Short label', 'mark', lesson[4], { maxlength: 2 })}`;
   openModal(lessonIndex < 0 ? 'Add a lesson' : 'Edit lesson', 'Manage the weekly timetable.', fields, values => {
     const targetDay = data.timetable[Number(values.day)];
     const enteredTime = values.time.trim();
+    const enteredEndTime = values.endTime.trim();
     const timeMatch = enteredTime.match(/^(\d{1,2}):([0-5]\d)$/);
-    if (!timeMatch || Number(timeMatch[1]) > 23) {
+    const endTimeMatch = enteredEndTime.match(/^(\d{1,2}):([0-5]\d)$/);
+    if (!timeMatch || Number(timeMatch[1]) > 23 || !endTimeMatch || Number(endTimeMatch[1]) > 23) {
       window.alert(translateText('Enter a valid time in 24-hour format, such as 07:45.'));
       return false;
     }
     const time = `${String(Number(timeMatch[1])).padStart(2, '0')}:${timeMatch[2]}`;
-    const updated = [time, values.subject.trim(), values.teacher.trim(), values.mark.trim()];
+    const endTime = `${String(Number(endTimeMatch[1])).padStart(2, '0')}:${endTimeMatch[2]}`;
+    if (endTime <= time) {
+      window.alert(translateText('The end time must be after the start time.'));
+      return false;
+    }
+    const updated = [time, endTime, values.subject.trim(), values.teacher.trim(), values.mark.trim()];
     if (lessonIndex >= 0) data.timetable[dayIndex].lessons.splice(lessonIndex, 1);
     targetDay.lessons.push(updated);
     targetDay.lessons.sort((first, second) => first[0].localeCompare(second[0]));
@@ -1991,11 +2291,17 @@ function openCleaningEditor(index = -1) {
 function handleDynamicClick(event) {
   const pageButton = event.target.closest('[data-page]');
   if (pageButton && !pageButton.classList.contains('nav-link')) { setPage(pageButton.dataset.page); return; }
+  const timetableDay = event.target.closest('[data-timetable-day]');
+  if (timetableDay) {
+    state.timetableDayIndex = Number(timetableDay.dataset.timetableDay);
+    renderPage();
+    return;
+  }
   const removeLesson = event.target.closest('.remove-lesson');
   if (removeLesson) {
     const day = data.timetable[Number(removeLesson.dataset.day)];
     const index = Number(removeLesson.dataset.index);
-    if (day && day.lessons[index] && window.confirm(translateText(`Remove ${day.lessons[index][1]} from ${day.day}?`))) {
+    if (day && day.lessons[index] && window.confirm(translateText(`Remove ${day.lessons[index][2]} from ${day.day}?`))) {
       day.lessons.splice(index, 1);
       saveData(); renderPage(); showToast('Lesson removed from the timetable.');
     }
@@ -2003,7 +2309,10 @@ function handleDynamicClick(event) {
   }
   const editLesson = event.target.closest('.edit-lesson');
   if (editLesson) { openLessonEditor(Number(editLesson.dataset.day), Number(editLesson.dataset.index)); return; }
-  if (event.target.closest('#add-lesson')) { openLessonEditor(0); return; }
+  if (event.target.closest('#add-lesson')) { openLessonEditor(state.timetableDayIndex); return; }
+  if (event.target.closest('#add-desk')) { addDesk(); return; }
+  const removeDeskButton = event.target.closest('.remove-desk');
+  if (removeDeskButton) { removeDesk(Number(removeDeskButton.dataset.deskIndex)); return; }
   const phoneButton = event.target.closest('.phone-toggle');
   if (phoneButton) {
     const name = phoneButton.dataset.student;
@@ -2054,6 +2363,42 @@ function handleDynamicChange(event) {
   if (event.target.id === 'attendance-filter') {
     state.attendanceFilter = event.target.value; renderPage(); return;
   }
+  if (event.target.id === 'seat-columns') {
+    data.settings.seatColumns = normalizeColumnCount(event.target.value);
+    data.desks.forEach(desk => {
+      desk.column = Math.min(desk.column, data.settings.seatColumns);
+    });
+    saveData(); renderPage(); showToast('Seat branches updated.'); return;
+  }
+  if (event.target.matches('.desk-number-input')) {
+    const index = Number(event.target.dataset.deskIndex);
+    const number = Number(event.target.value);
+    if (!Number.isInteger(number) || number < 1) {
+      window.alert(translateText('Please enter a valid desk number.'));
+      renderPage();
+      return;
+    }
+    if (data.desks.some((desk, deskIndex) => deskIndex !== index && desk.number === number)) {
+      window.alert(translateText('Desk numbers must be unique.'));
+      renderPage();
+      return;
+    }
+    data.desks[index].number = number;
+    saveData(); renderPage(); showToast('Desk number updated.'); return;
+  }
+  if (event.target.matches('.desk-column-select')) {
+    const index = Number(event.target.dataset.deskIndex);
+    const column = Number(event.target.value);
+    if (data.desks[index] && Number.isInteger(column) && column >= 1 && column <= data.settings.seatColumns) {
+      data.desks[index].column = column;
+      saveData(); renderPage(); showToast('Desk branch updated.');
+    }
+    return;
+  }
+  if (event.target.matches('.desk-seat-count')) {
+    updateDeskSeatCount(Number(event.target.dataset.deskIndex), Number(event.target.value));
+    return;
+  }
   if (event.target.id === 'attendance-date') {
     const selectedDate = event.target.value || attendanceDateToday();
     if (selectedDate > ATTENDANCE_END_DATE) {
@@ -2103,14 +2448,20 @@ function handleDynamicChange(event) {
     return;
   }
   if (event.target.matches('.seat-select')) {
-    const index = Number(event.target.dataset.seatIndex);
-    const previousName = data.seating[index];
+    const deskIndex = Number(event.target.dataset.deskIndex);
+    const seatIndex = Number(event.target.dataset.seatIndex);
+    const desk = data.desks[deskIndex];
+    if (!desk || seatIndex < 0 || seatIndex >= desk.seats.length) return;
+    const previousName = desk.seats[seatIndex];
     const nextName = event.target.value;
-    const previousSeat = data.seating.indexOf(nextName);
-    if (previousSeat !== -1 && previousSeat !== index) data.seating[previousSeat] = previousName;
-    data.seating[index] = nextName;
+    const otherDesk = data.desks.find(item => item.seats.includes(nextName));
+    const otherSeatIndex = otherDesk ? otherDesk.seats.indexOf(nextName) : -1;
+    if (otherDesk && otherSeatIndex !== -1 && (otherDesk !== desk || otherSeatIndex !== seatIndex)) {
+      otherDesk.seats[otherSeatIndex] = previousName;
+    }
+    desk.seats[seatIndex] = nextName;
     saveData(); renderPage();
-    showToast(previousSeat !== -1 && previousSeat !== index ? 'Seat assignments swapped.' : `Seat ${index + 1} updated.`);
+    showToast(otherDesk && (otherDesk !== desk || otherSeatIndex !== seatIndex) ? 'Seat assignments swapped.' : `Seat ${seatIndex + 1} updated.`);
   }
 }
 function handleDynamicInput(event) {
