@@ -15,14 +15,14 @@ const ATTENDANCE_STATUSES = ['Present', 'Late', 'Absent', 'Sick', 'Excused'];
 let STUDENTS = DEFAULT_STUDENTS.slice();
 let ADMINS = DEFAULT_ADMINS.slice();
 const DEFAULT_SETTINGS = {
-  className: 'Class 10G',
-  grade: 'Grade 10',
+  className: '10г',
+  grade: '10-р анги',
   academicYear: '2026–27',
-  room: 'Room 204',
+  room: '322 тоот',
   noticeTitle: 'A little classroom note',
   announcement: 'Remember to bring your books and return shared supplies to their home.',
-  seatingFront: 'WHITEBOARD · FRONT OF CLASS',
-  teacherDesk: 'TEACHER’S DESK',
+  seatingFront: 'САМБАР · ЗУРАГТ',
+  teacherDesk: 'Багшийн ширээ',
   seatColumns: DESK_COLUMNS,
   accent: 'sage'
 };
