@@ -32,6 +32,10 @@ const DEFAULT_SETTINGS = {
   grade: '10-р анги',
   academicYear: '2026–27',
   room: '322 тоот',
+  classTeacher: 'Л.Норовринчин',
+  classLeaders: 'Ган-Очир, Номуунзаяа',
+  sportsLeader: 'Машчухал',
+  artsLeader: 'Хангал',
   noticeTitle: 'A little classroom note',
   announcement: 'Remember to bring your books and return shared supplies to their home.',
   seatingFront: 'САМБАР · ЗУРАГТ',
@@ -198,24 +202,24 @@ const TIMETABLE = [
   ])
 ];
 const DEFAULT_ACTIVITIES = [
-  { title: 'Намрын Спартакад', category: 'SPORTS', date: '2026.09.28–10.01', description: 'Сургуулийн намрын спортын тэмцээн.', emoji: '🏅', members: 0 },
-  { title: 'Урлагийн наадмын бэлтгэл', category: 'ARTS', date: '2026.11.30–12.06', description: 'Урлагийн наадамд бэлтгэх хугацаа.', emoji: '🎨', members: 0 },
-  { title: 'Урлагийн наадам', category: 'ARTS', date: '2026.12.07–08', description: 'Сургуулийн урлагийн наадам.', emoji: '🎭', members: 0 },
-  { title: 'DIAMOND-2027 хувцас загварын тэмцээн', category: 'ARTS', date: '2027.02.17–19', description: 'Хувцас загварын тэмцээн.', emoji: '💎', members: 0 },
-  { title: 'Волейболын тэмцээн', category: 'SPORTS', date: '2026.12.21–23', description: 'Сургуулийн волейболын тэмцээн.', emoji: '🏐', members: 0 },
-  { title: 'Сагсан бөмбөгийн тэмцээн', category: 'SPORTS', date: '2027.03.22–24', description: 'Сургуулийн сагсан бөмбөгийн тэмцээн.', emoji: '🏀', members: 0 },
-  { title: 'Дээлтэй монгол хүүхэд', category: 'CULTURE', date: '2027.02.03–05', description: 'Дээлтэй монгол хүүхэд арга хэмжээ.', emoji: '🧵', members: 0 },
-  { title: 'Төгсөлтийн баяр', category: 'COMMUNITY', date: '2027 оны 5-р сарын 4-р долоо хоног', description: 'Төгсөлтийн баяр.', emoji: '🎓', members: 0 },
-  { title: 'Анги дэвших шалгалт', category: 'COMMUNITY', date: '2027 оны 6-р сарын 1–2-р долоо хоног', description: 'Анги дэвших шалгалт.', emoji: '📝', members: 0 }
+  { title: 'Намрын Спартакад', category: 'SPORTS', date: '2026.09.28–10.01', description: 'Сургуулийн намрын спортын тэмцээн.', emoji: '🏅', members: 0, sections: [] },
+  { title: 'Урлагийн наадмын бэлтгэл', category: 'ARTS', date: '2026.11.30–12.06', description: 'Урлагийн наадамд бэлтгэх хугацаа.', emoji: '🎨', members: 0, sections: [] },
+  { title: 'Урлагийн наадам', category: 'ARTS', date: '2026.12.07–08', description: 'Сургуулийн урлагийн наадам.', emoji: '🎭', members: 0, sections: [] },
+  { title: 'DIAMOND-2027 хувцас загварын тэмцээн', category: 'ARTS', date: '2027.02.17–19', description: 'Хувцас загварын тэмцээн.', emoji: '💎', members: 0, sections: [] },
+  { title: 'Волейболын тэмцээн', category: 'SPORTS', date: '2026.12.21–23', description: 'Сургуулийн волейболын тэмцээн.', emoji: '🏐', members: 0, sections: [] },
+  { title: 'Сагсан бөмбөгийн тэмцээн', category: 'SPORTS', date: '2027.03.22–24', description: 'Сургуулийн сагсан бөмбөгийн тэмцээн.', emoji: '🏀', members: 0, sections: [] },
+  { title: 'Дээлтэй монгол хүүхэд', category: 'CULTURE', date: '2027.02.03–05', description: 'Дээлтэй монгол хүүхэд арга хэмжээ.', emoji: '🧵', members: 0, sections: [] },
+  { title: 'Төгсөлтийн баяр', category: 'COMMUNITY', date: '2027 оны 5-р сарын 4-р долоо хоног', description: 'Төгсөлтийн баяр.', emoji: '🎓', members: 0, sections: [] },
+  { title: 'Анги дэвших шалгалт', category: 'COMMUNITY', date: '2027 оны 6-р сарын 1–2-р долоо хоног', description: 'Анги дэвших шалгалт.', emoji: '📝', members: 0, sections: [] }
 ];
 const LEGACY_ACTIVITY_TITLES = ['Little Green Club', 'After-school Badminton', 'Class 10G Book Circle'];
 const ACTIVITY_SCHEDULE_VERSION = 1;
 const DEFAULT_CLEANING = [
-  { date: '', label: '1-р ээлж', title: 'Их цэвэрлэгээ', description: 'Ээлжийн сурагчид', team: ['Хангал', 'Хулан', 'Энэрлэн', 'Хүслэн', 'Баасансүрэн', 'Гималай', 'Сэргэлэнбаяр', 'Мишээл Т.'], done: false },
-  { date: '', label: '2-р ээлж', title: 'Их цэвэрлэгээ', description: 'Ээлжийн сурагчид', team: ['Машчухал', 'Мөнхбаяр', 'Мөнхзолбоо', 'Орчлонт', 'Гэгээнбилэг', 'Номуунзаяа', 'Ялгуун', 'Энх-Үжин'], done: false },
-  { date: '', label: '3-р ээлж', title: 'Их цэвэрлэгээ', description: 'Ээлжийн сурагчид', team: ['Содбилэг', 'Ууганзаяа', 'Даваажаргал', 'Цасангуа', 'Энхсарнай', 'Цэдэндамба', 'Тэмүүн', 'Номин-Учралт'], done: false },
-  { date: '', label: '4-р ээлж', title: 'Их цэвэрлэгээ', description: 'Ээлжийн сурагчид', team: ['Мишээл Х.', 'Хангай', 'Бархасвадь', 'Анар', 'Булган', 'Бадрах', 'Маралмаа', 'Эгшиглэн'], done: false },
-  { date: '', label: '5-р ээлж', title: 'Их цэвэрлэгээ', description: 'Ээлжийн сурагчид', team: ['Буян-Арвижих', 'Мишээл З.', 'Солонго', 'Төгөлдөр', 'Ундрам', 'Энхжин', 'Тэлмүүн', 'Ган-Очир'], done: false }
+  { date: '', label: '1-р ээлж', title: 'Их цэвэрлэгээ', description: 'Ээлжийн сурагчид', team: ['Хангал', 'Хулан', 'Энэрлэн', 'Хүслэн', 'Баасансүрэн', 'Гималай', 'Сэргэлэнбаяр', 'Мишээл Т.'], completed: [], done: false },
+  { date: '', label: '2-р ээлж', title: 'Их цэвэрлэгээ', description: 'Ээлжийн сурагчид', team: ['Машчухал', 'Мөнхбаяр', 'Мөнхзолбоо', 'Орчлонт', 'Гэгээнбилэг', 'Номуунзаяа', 'Ялгуун', 'Энх-Үжин'], completed: [], done: false },
+  { date: '', label: '3-р ээлж', title: 'Их цэвэрлэгээ', description: 'Ээлжийн сурагчид', team: ['Содбилэг', 'Ууганзаяа', 'Даваажаргал', 'Цасангуа', 'Энхсарнай', 'Цэдэндамба', 'Тэмүүн', 'Номин-Учралт'], completed: [], done: false },
+  { date: '', label: '4-р ээлж', title: 'Их цэвэрлэгээ', description: 'Ээлжийн сурагчид', team: ['Мишээл Х.', 'Хангай', 'Бархасвадь', 'Анар', 'Булган', 'Бадрах', 'Маралмаа', 'Эгшиглэн'], completed: [], done: false },
+  { date: '', label: '5-р ээлж', title: 'Их цэвэрлэгээ', description: 'Ээлжийн сурагчид', team: ['Буян-Арвижих', 'Мишээл З.', 'Солонго', 'Төгөлдөр', 'Ундрам', 'Энхжин', 'Тэлмүүн', 'Ган-Очир'], completed: [], done: false }
 ];
 const LEGACY_CLEANING_TITLES = ['Windows & sills', 'Bookshelves & reading corner', 'Desks & chair legs', 'Classroom supplies', 'Floors & classroom plants', 'Board & classroom doors'];
 const CLEANING_ROSTER_VERSION = 1;
@@ -941,6 +945,12 @@ function loadData() {
             const index = LEGACY_STUDENTS.indexOf(name);
             return isLegacyRoster && index !== -1 ? DEFAULT_STUDENTS[index] : name;
           })
+        : [],
+      completed: Array.isArray(item.completed)
+        ? item.completed.map(name => {
+            const index = LEGACY_STUDENTS.indexOf(name);
+            return isLegacyRoster && index !== -1 ? DEFAULT_STUDENTS[index] : name;
+          }).filter(name => students.includes(name))
         : []
     }));
     const isPreviousSampleTimetable = Array.isArray(saved.timetable)
@@ -966,7 +976,19 @@ function loadData() {
       attendance,
       attendanceTimes,
       phoneStatus,
-      activities,
+      activities: activities.map(activity => ({
+        ...activity,
+        members: Number(activity.members) || 0,
+        sections: Array.isArray(activity.sections)
+          ? activity.sections.map(section => ({
+              title: String(section.title || '').trim(),
+              manager: String(section.manager || '').trim(),
+              participants: Array.isArray(section.participants)
+                ? section.participants.filter(name => students.includes(name))
+                : []
+            }))
+          : []
+      })),
       activityScheduleVersion: ACTIVITY_SCHEDULE_VERSION,
       cleaning,
       cleaningRosterVersion: CLEANING_ROSTER_VERSION,
@@ -1855,15 +1877,40 @@ function renderPhones() {
     })}`;
 }
 function renderActivities() {
-  const cards = data.activities.map((activity, index) => `<article class="activity-card"><div class="activity-art"><span class="activity-number">${escapeHtml(data.settings.className)} · ${String(index + 1).padStart(2, '0')}</span><span class="activity-emoji">${escapeHtml(activity.emoji || '✳')}</span></div><div class="activity-body"><div class="activity-meta"><span>${escapeHtml(activity.category)}</span><span>${escapeHtml(activity.date)}</span></div><h3>${escapeHtml(activity.title)}</h3><p>${escapeHtml(activity.description)}</p><div class="activity-footer"><span>${Number(activity.members) || 0} classmates interested</span>${isAdmin() ? `<div><button class="text-link edit-activity" data-index="${index}">Edit activity</button> <button class="text-link remove-activity" data-index="${index}" aria-label="Remove ${escapeHtml(activity.title)}">Remove</button></div>` : '<span>Come join us ↗</span>'}</div></div></article>`).join('');
+  const cards = data.activities.map((activity, index) => {
+    const sections = Array.isArray(activity.sections) ? activity.sections : [];
+    const participantCount = sections.reduce((total, section) => total + section.participants.length, 0);
+    const sectionHtml = sections.length
+      ? `<div class="activity-sections">${sections.map((section, sectionIndex) => `
+          <div class="activity-section">
+            <div class="activity-section-head">
+              <strong>${escapeHtml(section.title)}</strong>
+              ${isAdmin() ? `<span><button class="text-link edit-activity-section" data-activity="${index}" data-section="${sectionIndex}">Edit</button> <button class="text-link remove-activity-section" data-activity="${index}" data-section="${sectionIndex}">Remove</button></span>` : ''}
+            </div>
+            <p>Удирдагч: ${escapeHtml(section.manager || 'Сонгогдоогүй')}</p>
+            <div class="activity-participants">${section.participants.map(name => `<span>${escapeHtml(initials(name))} ${escapeHtml(name)}</span>`).join('') || '<small>Оролцогч бүртгэгдээгүй</small>'}</div>
+          </div>`).join('')}</div>`
+      : '<div class="activity-no-sections">Дэд хэсэг байхгүй</div>';
+    return `<article class="activity-card"><div class="activity-art"><span class="activity-number">${escapeHtml(data.settings.className)} · ${String(index + 1).padStart(2, '0')}</span><span class="activity-emoji">${escapeHtml(activity.emoji || '✳')}</span></div><div class="activity-body"><div class="activity-meta"><span>${escapeHtml(activity.category)}</span><span>${escapeHtml(activity.date)}</span></div><h3>${escapeHtml(activity.title)}</h3><p>${escapeHtml(activity.description)}</p>${sectionHtml}<div class="activity-footer"><span>${participantCount || Number(activity.members) || 0} оролцогч</span>${isAdmin() ? `<div><button class="text-link add-activity-section" data-index="${index}">＋ Дэд хэсэг</button><button class="text-link edit-activity" data-index="${index}">Засах</button> <button class="text-link remove-activity" data-index="${index}" aria-label="Remove ${escapeHtml(activity.title)}">Remove</button></div>` : ''}</div></div></article>`;
+  }).join('');
   return `${pageHeading('MAKE SOMETHING TOGETHER', 'Activities', 'Little passions make the best shared memories.', isAdmin() ? '<button class="button button-primary button-small" id="add-activity">＋ Add activity</button>' : todayLabel())}
     ${renderPageSections('activities', {
-      participation: !isAdmin() ? '<div class="toolbar"><span class="role-note"><span class="status-dot"></span> Everyone is welcome — ask Ms. Kim how to join.</span></div>' : '',
+      participation: `<div class="toolbar"><span class="role-note"><span class="status-dot"></span> Багш: ${escapeHtml(data.settings.classTeacher || 'Сонгогдоогүй')} · Ангийн дарга: ${escapeHtml(data.settings.classLeaders || 'Сонгогдоогүй')} · Спортын дарга: ${escapeHtml(data.settings.sportsLeader || 'Сонгогдоогүй')} · Урлагийн дарга: ${escapeHtml(data.settings.artsLeader || 'Сонгогдоогүй')}</span></div>`,
       list: `<div class="grid activity-grid">${cards || '<div class="empty-state">No activities yet. Add one to get started.</div>'}</div>`
     })}`;
 }
 function renderCleaning() {
-  const cards = data.cleaning.map((item, index) => `<article class="rota-card"><div class="rota-day"><strong>${escapeHtml(item.label)}</strong>${item.date ? `<span>${escapeHtml(item.date)}</span>` : ''}</div><h3>${escapeHtml(item.title)}</h3><p>${escapeHtml(item.description)}</p><div class="rota-assignees">${item.team.map(name => `<span class="mini-avatar" title="${escapeHtml(name)}">${initials(name)[0]}</span>`).join('')}<small>${item.team.map(name => escapeHtml(name)).join(' · ')}</small></div><div class="rota-card-actions">${item.done ? statusPill('Done') : statusPill('Upcoming')}${isAdmin() ? `<button class="text-link cleaning-toggle" data-index="${index}">${item.done ? 'Mark upcoming' : 'Mark complete'}</button><button class="text-link edit-cleaning" data-index="${index}">Edit cleaning task</button><button class="text-link remove-cleaning" data-index="${index}">Remove</button>` : ''}</div></article>`).join('');
+  const cards = data.cleaning.map((item, index) => {
+    const completed = Array.isArray(item.completed) ? item.completed : [];
+    const teamChecks = item.team.map(name => {
+      const done = completed.includes(name);
+      return isAdmin()
+        ? `<button class="cleaning-person ${done ? 'completed' : ''}" data-index="${index}" data-student="${escapeHtml(name)}" type="button"><span>${done ? '✓' : '○'}</span>${escapeHtml(name)}</button>`
+        : `<span class="cleaning-person ${done ? 'completed' : ''}"><span>${done ? '✓' : '○'}</span>${escapeHtml(name)}</span>`;
+    }).join('');
+    const completedCount = item.team.filter(name => completed.includes(name)).length;
+    return `<article class="rota-card"><div class="rota-day"><strong>${escapeHtml(item.label)}</strong>${item.date ? `<span>${escapeHtml(item.date)}</span>` : ''}</div><h3>${escapeHtml(item.title)}</h3><p>${escapeHtml(item.description)}</p><div class="cleaning-progress"><strong>${completedCount}/${item.team.length}</strong> хүн хийсэн</div><div class="cleaning-team">${teamChecks || '<small>Сурагч сонгогдоогүй</small>'}</div><div class="rota-card-actions">${item.done ? statusPill('Done') : statusPill('Upcoming')}${isAdmin() ? `<button class="text-link cleaning-toggle" data-index="${index}">${item.done ? 'Mark upcoming' : 'Mark complete'}</button><button class="text-link edit-cleaning" data-index="${index}">Edit cleaning task</button><button class="text-link remove-cleaning" data-index="${index}">Remove</button>` : ''}</div></article>`;
+  }).join('');
   const current = data.cleaning.find(item => !item.done) || data.cleaning[0] || { title: 'No cleaning scheduled', date: '', description: '', done: true };
   const currentDetails = [current.date, current.description].filter(Boolean).join(' · ');
   return `${pageHeading('A SHARED LITTLE RITUAL', 'Cleaning rota', 'A lovely classroom is something we make together.', isAdmin() ? '<button class="button button-secondary button-small" id="add-cleaning">＋ Add schedule</button>' : todayLabel())}
@@ -2230,7 +2277,21 @@ function saveStudentName(index, name, phoneNumber, accessCode) {
     data.desks.forEach(desk => {
       desk.seats = desk.seats.map(student => student === previous ? name : student);
     });
-    data.cleaning.forEach(item => { item.team = item.team.map(student => student === previous ? name : student); });
+    data.cleaning.forEach(item => {
+      item.team = item.team.map(student => student === previous ? name : student);
+      item.completed = Array.isArray(item.completed)
+        ? item.completed.map(student => student === previous ? name : student)
+        : [];
+    });
+    data.activities.forEach(activity => {
+      activity.sections = Array.isArray(activity.sections)
+        ? activity.sections.map(section => ({
+            ...section,
+            manager: section.manager === previous ? name : section.manager,
+            participants: (section.participants || []).map(student => student === previous ? name : student)
+          }))
+        : [];
+    });
     if (state.currentUser && state.currentUser.role === 'student' && state.currentUser.name === previous) {
       state.currentUser.name = name;
       state.currentUser.studentName = name;
@@ -2313,7 +2374,19 @@ function removeAccount(kind, index) {
     Object.values(data.attendance).forEach(day => { delete day[name]; });
     Object.values(data.attendanceTimes).forEach(day => { delete day[name]; });
     Object.values(data.phoneStatus).forEach(day => { delete day[name]; });
-    data.cleaning.forEach(item => { item.team = item.team.filter(student => student !== name); });
+    data.cleaning.forEach(item => {
+      item.team = item.team.filter(student => student !== name);
+      item.completed = Array.isArray(item.completed) ? item.completed.filter(student => student !== name) : [];
+    });
+    data.activities.forEach(activity => {
+      activity.sections = Array.isArray(activity.sections)
+        ? activity.sections.map(section => ({
+            ...section,
+            manager: section.manager === name ? '' : section.manager,
+            participants: (section.participants || []).filter(student => student !== name)
+          }))
+        : [];
+    });
   } else {
     ADMINS.splice(index, 1);
     delete data.accountCodes.admin[name];
@@ -2333,6 +2406,10 @@ function openClassSettingsEditor() {
     formField('Grade', 'grade', settings.grade),
     formField('Academic year', 'academicYear', settings.academicYear),
     formField('Classroom', 'room', settings.room),
+    formField('Ангийн багш', 'classTeacher', settings.classTeacher || ''),
+    formField('Ангийн дарга (таслалгаар)', 'classLeaders', settings.classLeaders || '', { maxlength: 120 }),
+    formField('Спортын дарга', 'sportsLeader', settings.sportsLeader || ''),
+    formField('Урлагийн дарга', 'artsLeader', settings.artsLeader || ''),
     formField('Announcement title', 'noticeTitle', settings.noticeTitle),
     formField('Announcement', 'announcement', settings.announcement, { multiline: true, maxlength: 400 }),
     formField('Front of classroom', 'seatingFront', settings.seatingFront),
@@ -2381,7 +2458,7 @@ function openLessonEditor(dayIndex, lessonIndex = -1) {
   });
 }
 function openActivityEditor(index = -1) {
-  const activity = index >= 0 ? data.activities[index] : { title: '', category: 'COMMUNITY', date: '', description: '', emoji: '✳', members: 0 };
+  const activity = index >= 0 ? data.activities[index] : { title: '', category: 'COMMUNITY', date: '', description: '', emoji: '✳', members: 0, sections: [] };
   const categories = ['COMMUNITY', 'SPORTS', 'CULTURE', 'ENVIRONMENT', 'ARTS'].map(value => ({ value, label: value }));
   const fields = `${formField('Activity name', 'title', activity.title)}${formField('Category', 'category', activity.category, { select: categories })}${formField('When', 'date', activity.date)}${formField('Activity description', 'description', activity.description, { multiline: true, maxlength: 300 })}${formField('Number of interested students', 'members', activity.members, { type: 'number' })}${formField('Emoji', 'emoji', activity.emoji, { required: false, maxlength: 4 })}`;
   openModal(index < 0 ? 'Add an activity' : 'Edit activity', 'Customize this class activity.', fields, values => {
@@ -2390,14 +2467,43 @@ function openActivityEditor(index = -1) {
       window.alert(translateText('Enter a participant count within the class size.'));
       return false;
     }
-    const updated = { title: values.title.trim(), category: values.category, date: values.date.trim(), description: values.description.trim(), emoji: values.emoji.trim() || '✳', members };
+    const updated = { title: values.title.trim(), category: values.category, date: values.date.trim(), description: values.description.trim(), emoji: values.emoji.trim() || '✳', members, sections: Array.isArray(activity.sections) ? activity.sections : [] };
     if (index >= 0) data.activities[index] = updated;
     else data.activities.push(updated);
     saveData(); renderPage(); showToast('Activity details saved.');
   });
 }
+function openActivitySectionEditor(activityIndex, sectionIndex = -1) {
+  const activity = data.activities[activityIndex];
+  if (!activity) return;
+  const section = sectionIndex >= 0 ? (activity.sections || [])[sectionIndex] : { title: '', manager: '', participants: [] };
+  if (!section) return;
+  const managerOptions = [{ value: '', label: 'Сонгогдоогүй' }, ...STUDENTS.map(name => ({ value: name, label: name }))];
+  const fields = `${formField('Дэд хэсгийн нэр', 'title', section.title || '')}${formField('Үйл ажиллагааг удирдагч', 'manager', section.manager || '', { select: managerOptions })}${formField('Оролцогчид (таслалгаар)', 'participants', (section.participants || []).join(', '), { required: false, maxlength: 600 })}`;
+  openModal(sectionIndex >= 0 ? 'Дэд хэсэг засах' : 'Дэд хэсэг нэмэх', 'Удирдагч болон оролцогчдыг сонгоно уу.', fields, values => {
+    const participants = [...new Set(values.participants.split(',').map(name => name.trim()).filter(Boolean))];
+    if (!values.title.trim()) {
+      window.alert(translateText('Enter a section name.'));
+      return false;
+    }
+    if (values.manager && !STUDENTS.includes(values.manager)) {
+      window.alert(translateText('Choose a manager from the current class roster.'));
+      return false;
+    }
+    if (participants.some(name => !STUDENTS.includes(name))) {
+      window.alert(translateText('Choose participants from the current class roster.'));
+      return false;
+    }
+    activity.sections = Array.isArray(activity.sections) ? activity.sections : [];
+    const updated = { title: values.title.trim(), manager: values.manager, participants };
+    if (sectionIndex >= 0) activity.sections[sectionIndex] = updated;
+    else activity.sections.push(updated);
+    activity.members = activity.sections.reduce((total, item) => total + item.participants.length, 0);
+    saveData(); renderPage(); showToast(sectionIndex >= 0 ? 'Дэд хэсэг шинэчлэгдлээ.' : 'Дэд хэсэг нэмэгдлээ.');
+  });
+}
 function openCleaningEditor(index = -1) {
-  const item = index >= 0 ? data.cleaning[index] : { label: 'Coming up', date: '', title: '', description: '', team: [], done: false };
+  const item = index >= 0 ? data.cleaning[index] : { label: 'Coming up', date: '', title: '', description: '', team: [], completed: [], done: false };
   const fields = `${formField('Week label', 'label', item.label)}${formField('Dates', 'date', item.date)}${formField('Cleaning task', 'title', item.title)}${formField('What needs doing?', 'description', item.description, { multiline: true, maxlength: 180 })}${formField('Assigned students (comma separated)', 'team', item.team.join(', '), { required: false, maxlength: 300 })}`;
   openModal(index < 0 ? 'Add a cleaning week' : 'Edit cleaning task', 'Manage this week’s cleaning rota.', fields, values => {
     const team = [...new Set(values.team.split(',').map(name => name.trim()).filter(Boolean))];
@@ -2405,7 +2511,7 @@ function openCleaningEditor(index = -1) {
       window.alert(translateText('Choose assigned students from the current class roster.'));
       return false;
     }
-    const updated = { label: values.label.trim(), date: values.date.trim(), title: values.title.trim(), description: values.description.trim(), team, done: item.done };
+    const updated = { label: values.label.trim(), date: values.date.trim(), title: values.title.trim(), description: values.description.trim(), team, completed: Array.isArray(item.completed) ? item.completed.filter(name => team.includes(name)) : [], done: item.done };
     if (index >= 0) data.cleaning[index] = updated;
     else data.cleaning.push(updated);
     saveData(); renderPage(); showToast('Cleaning schedule saved.');
@@ -2446,6 +2552,25 @@ function handleDynamicClick(event) {
   if (event.target.closest('#download-attendance-pdf')) { downloadAttendanceReport(); return; }
   if (event.target.closest('#customize-interface')) { setPage('customize'); return; }
   if (event.target.closest('#add-activity')) { openActivityEditor(); return; }
+  const addActivitySection = event.target.closest('.add-activity-section');
+  if (addActivitySection) { openActivitySectionEditor(Number(addActivitySection.dataset.index)); return; }
+  const editActivitySection = event.target.closest('.edit-activity-section');
+  if (editActivitySection) {
+    openActivitySectionEditor(Number(editActivitySection.dataset.activity), Number(editActivitySection.dataset.section));
+    return;
+  }
+  const removeActivitySection = event.target.closest('.remove-activity-section');
+  if (removeActivitySection) {
+    const activityIndex = Number(removeActivitySection.dataset.activity);
+    const sectionIndex = Number(removeActivitySection.dataset.section);
+    const activity = data.activities[activityIndex];
+    if (activity && activity.sections && window.confirm(translateText('Remove this activity section?'))) {
+      activity.sections.splice(sectionIndex, 1);
+      activity.members = activity.sections.reduce((total, section) => total + (section.participants || []).length, 0);
+      saveData(); renderPage(); showToast('Activity section removed.');
+    }
+    return;
+  }
   const editActivity = event.target.closest('.edit-activity');
   if (editActivity) { openActivityEditor(Number(editActivity.dataset.index)); return; }
   const removeActivity = event.target.closest('.remove-activity');
@@ -2461,6 +2586,19 @@ function handleDynamicClick(event) {
   if (cleaningToggle) {
     const item = data.cleaning[Number(cleaningToggle.dataset.index)];
     item.done = !item.done; saveData(); renderPage(); showToast(`${item.title} marked ${item.done ? 'complete' : 'upcoming'}.`); return;
+  }
+  const cleaningPerson = event.target.closest('.cleaning-person');
+  if (cleaningPerson && isAdmin()) {
+    const item = data.cleaning[Number(cleaningPerson.dataset.index)];
+    const name = cleaningPerson.dataset.student;
+    if (!item) return;
+    item.completed = Array.isArray(item.completed) ? item.completed : [];
+    if (item.completed.includes(name)) item.completed = item.completed.filter(student => student !== name);
+    else item.completed.push(name);
+    item.done = item.team.length > 0 && item.team.every(student => item.completed.includes(student));
+    saveData(); renderPage();
+    showToast(`${name} ${item.completed.includes(name) ? 'хийсэнээр тэмдэглэгдлээ' : 'хийээгүйээр тэмдэглэгдлээ'}.`);
+    return;
   }
   const editCleaning = event.target.closest('.edit-cleaning');
   if (editCleaning) { openCleaningEditor(Number(editCleaning.dataset.index)); return; }

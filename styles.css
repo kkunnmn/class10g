@@ -299,6 +299,15 @@ td:first-child { font-weight: 600; }
 .activity-body p { min-height: 32px; margin: 0; color: var(--muted); font-size: 9px; line-height: 1.7; }
 .activity-footer { display: flex; justify-content: space-between; align-items: center; margin-top: 13px; padding-top: 11px; border-top: 1px solid var(--line); }
 .activity-footer span { color: var(--muted); font-size: 8px; }
+.activity-sections { display: grid; gap: 7px; margin-top: 12px; }
+.activity-section { padding: 9px; border: 1px solid var(--line); border-radius: 9px; background: var(--surface-soft); }
+.activity-section-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.activity-section-head strong { font-size: 9px; }
+.activity-section p { min-height: 0; margin: 5px 0; font-size: 8px; }
+.activity-participants { display: flex; flex-wrap: wrap; gap: 4px; }
+.activity-participants span { padding: 4px 6px; border-radius: 7px; background: var(--green-soft); color: var(--green-dark); font-size: 8px; }
+.activity-participants small, .activity-no-sections { color: var(--muted); font-size: 8px; }
+.activity-no-sections { margin-top: 10px; }
 .cleaning-feature { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 18px; margin-bottom: 15px; border: 1px solid var(--line); border-radius: 13px; background: var(--surface); }
 .cleaning-feature-copy { display: flex; align-items: center; gap: 14px; }
 .cleaning-illustration { width: 54px; height: 54px; display: grid; place-items: center; border-radius: 15px; color: var(--green-dark); background: var(--green-soft); font-size: 22px; }
@@ -340,6 +349,11 @@ td:first-child { font-weight: 600; }
 .rota-assignees { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
 .mini-avatar { width: 23px; height: 23px; display: grid; place-items: center; border-radius: 8px; background: var(--green-soft); color: var(--green-dark); font-size: 8px; }
 .rota-assignees small { flex: 1 0 100%; margin: 3px 0 0; color: var(--muted); font-size: 8px; line-height: 1.6; overflow-wrap: anywhere; }
+.cleaning-progress { margin: 10px 0 7px; color: var(--muted); font-size: 8px; }
+.cleaning-team { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; }
+.cleaning-person { min-height: 28px; display: flex; align-items: center; gap: 6px; border: 1px solid var(--line); border-radius: 7px; padding: 5px 7px; background: var(--surface-soft); color: var(--muted); font-size: 8px; text-align: left; }
+button.cleaning-person { cursor: pointer; }
+.cleaning-person.completed { border-color: color-mix(in srgb, var(--green) 40%, var(--line)); background: var(--green-soft); color: var(--green-dark); }
 .rota-card .status-pill { margin-top: 12px; }
 .empty-state { padding: 32px 16px; color: var(--muted); text-align: center; font-size: 10px; }
 .modal-backdrop { position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; padding: 18px; background: rgba(15, 23, 18, .35); backdrop-filter: blur(4px); }
