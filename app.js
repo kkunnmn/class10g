@@ -1,4 +1,14 @@
 const DEFAULT_STUDENTS = [
+  'Аминхайр', 'Анар', 'Баасансүрэн', 'Бадрах', 'Бархасвадь', 'Булган',
+  'Буян-Арвижих', 'Бүжмаа', 'Ган-Очир', 'Гималай', 'Гэгээнбилэг',
+  'Даваажаргал', 'Маралмаа', 'Машчухал', 'Мишээл З.', 'Мишээл Т.',
+  'Мишээл Х.', 'Мөнхбаяр', 'Мөнхзолбоо', 'Номин-Учралт', 'Номуунзаяа',
+  'Орчлонт', 'Содбилэг', 'Солонго', 'Сэргэлэнбаяр', 'Төгөлдөр',
+  'Тэлмүүн', 'Тэмүүн', 'Ундрам', 'Урансувд', 'Ууганзаяа', 'Хангай',
+  'Хангал', 'Хулан', 'Хүслэн', 'Цасангуа', 'Цэдэндамба', 'Эгшиглэн',
+  'Энх-Үжин', 'Энхжин', 'Энхсарнай', 'Энэрлэн', 'Ялгуун'
+];
+const LEGACY_STUDENTS = [
   'Jamie Park', 'Minseo Kim', 'Jiho Lee', 'Sora Choi', 'Daniel Han', 'Yuna Jung',
   'Ethan Seo', 'Hana Lim', 'Noah Kang', 'Jiwon Yoon', 'Sophie Kwon', 'Jun Park',
   'Mia Song', 'Seojun Baek', 'Ella Shin', 'Hyun Woo', 'Lily Cho', 'Dohyun Jang',
@@ -113,11 +123,11 @@ const CUSTOMIZABLE_PAGES = {
   }
 };
 const TIMETABLE = [
-  { day: 'Monday', lessons: [['08:40', 'Homeroom', 'Ms. Kim', 'H'], ['09:00', 'Mathematics', 'Mr. Lee', 'M'], ['10:00', 'English', 'Ms. Park', 'E'], ['11:00', 'Science', 'Mr. Choi', 'S'], ['13:00', 'Korean', 'Ms. Jung', 'K'], ['14:00', 'Art & Design', 'Ms. Han', 'A']] },
-  { day: 'Tuesday', lessons: [['08:40', 'Homeroom', 'Ms. Kim', 'H'], ['09:00', 'English', 'Ms. Park', 'E'], ['10:00', 'Mathematics', 'Mr. Lee', 'M'], ['11:00', 'History', 'Mr. Seo', 'H'], ['13:00', 'Physical Education', 'Mr. Kang', 'P'], ['14:00', 'Science', 'Mr. Choi', 'S']] },
-  { day: 'Wednesday', lessons: [['08:40', 'Homeroom', 'Ms. Kim', 'H'], ['09:00', 'Science', 'Mr. Choi', 'S'], ['10:00', 'Korean', 'Ms. Jung', 'K'], ['11:00', 'Mathematics', 'Mr. Lee', 'M'], ['13:00', 'English', 'Ms. Park', 'E'], ['14:00', 'Club activity', 'Various', 'C']] },
-  { day: 'Thursday', lessons: [['08:40', 'Homeroom', 'Ms. Kim', 'H'], ['09:00', 'History', 'Mr. Seo', 'H'], ['10:00', 'Science', 'Mr. Choi', 'S'], ['11:00', 'English', 'Ms. Park', 'E'], ['13:00', 'Mathematics', 'Mr. Lee', 'M'], ['14:00', 'Music', 'Ms. Lim', '♪']] },
-  { day: 'Friday', lessons: [['08:40', 'Homeroom', 'Ms. Kim', 'H'], ['09:00', 'Korean', 'Ms. Jung', 'K'], ['10:00', 'Mathematics', 'Mr. Lee', 'M'], ['11:00', 'English', 'Ms. Park', 'E'], ['13:00', 'Physical Education', 'Mr. Kang', 'P'], ['14:00', 'Class meeting', 'Ms. Kim', '♡']] }
+  { day: 'Monday', lessons: [['07:45', 'Homeroom', 'Ms. Kim', 'H'], ['09:00', 'Mathematics', 'Mr. Lee', 'M'], ['10:00', 'English', 'Ms. Park', 'E'], ['11:00', 'Science', 'Mr. Choi', 'S'], ['13:00', 'Korean', 'Ms. Jung', 'K'], ['14:00', 'Art & Design', 'Ms. Han', 'A']] },
+  { day: 'Tuesday', lessons: [['07:45', 'Homeroom', 'Ms. Kim', 'H'], ['09:00', 'English', 'Ms. Park', 'E'], ['10:00', 'Mathematics', 'Mr. Lee', 'M'], ['11:00', 'History', 'Mr. Seo', 'H'], ['13:00', 'Physical Education', 'Mr. Kang', 'P'], ['14:00', 'Science', 'Mr. Choi', 'S']] },
+  { day: 'Wednesday', lessons: [['07:45', 'Homeroom', 'Ms. Kim', 'H'], ['09:00', 'Science', 'Mr. Choi', 'S'], ['10:00', 'Korean', 'Ms. Jung', 'K'], ['11:00', 'Mathematics', 'Mr. Lee', 'M'], ['13:00', 'English', 'Ms. Park', 'E'], ['14:00', 'Club activity', 'Various', 'C']] },
+  { day: 'Thursday', lessons: [['07:45', 'Homeroom', 'Ms. Kim', 'H'], ['09:00', 'History', 'Mr. Seo', 'H'], ['10:00', 'Science', 'Mr. Choi', 'S'], ['11:00', 'English', 'Ms. Park', 'E'], ['13:00', 'Mathematics', 'Mr. Lee', 'M'], ['14:00', 'Music', 'Ms. Lim', '♪']] },
+  { day: 'Friday', lessons: [['07:45', 'Homeroom', 'Ms. Kim', 'H'], ['09:00', 'Korean', 'Ms. Jung', 'K'], ['10:00', 'Mathematics', 'Mr. Lee', 'M'], ['11:00', 'English', 'Ms. Park', 'E'], ['13:00', 'Physical Education', 'Mr. Kang', 'P'], ['14:00', 'Class meeting', 'Ms. Kim', '♡']] }
 ];
 const DEFAULT_ACTIVITIES = [
   { title: 'Little Green Club', category: 'ENVIRONMENT', date: 'Every other Wednesday', description: 'Small hands, greener halls. Join us to care for our classroom plants and school garden.', emoji: '🌱', members: 8 },
@@ -125,12 +135,12 @@ const DEFAULT_ACTIVITIES = [
   { title: 'Class 10G Book Circle', category: 'CULTURE', date: 'Fridays · Lunch break', description: 'Bring a book you love. Read together, share a thought, and discover something new.', emoji: '📚', members: 9 }
 ];
 const DEFAULT_CLEANING = [
-  { date: 'Dec 1 – 5', label: 'This week', title: 'Windows & sills', description: 'Wipe windows, tidy the sill plants', team: ['Jamie Park', 'Sora Choi', 'Ethan Seo'], done: false },
-  { date: 'Dec 8 – 12', label: 'Next week', title: 'Bookshelves & reading corner', description: 'Dust shelves, straighten shared books', team: ['Minseo Kim', 'Noah Kang', 'Mia Song'], done: false },
-  { date: 'Dec 15 – 19', label: 'Coming up', title: 'Desks & chair legs', description: 'Wipe down desks and check chair feet', team: ['Jiho Lee', 'Hana Lim', 'Jun Park'], done: false },
-  { date: 'Dec 22 – 26', label: 'Coming up', title: 'Classroom supplies', description: 'Sort shared stationery and art supplies', team: ['Yuna Jung', 'Sophie Kwon', 'Daniel Han'], done: false },
-  { date: 'Dec 29 – Jan 2', label: 'Coming up', title: 'Floors & classroom plants', description: 'Sweep under desks and water class plants', team: ['Jiwon Yoon', 'Lily Cho', 'Dohyun Jang'], done: false },
-  { date: 'Jan 5 – 9', label: 'Coming up', title: 'Board & classroom doors', description: 'Clean the board and wipe door handles', team: ['Grace Oh', 'Taeyang Moon', 'Ava Ryu'], done: false }
+  { date: 'Dec 1 – 5', label: 'This week', title: 'Windows & sills', description: 'Wipe windows, tidy the sill plants', team: ['Аминхайр', 'Бадрах', 'Буян-Арвижих'], done: false },
+  { date: 'Dec 8 – 12', label: 'Next week', title: 'Bookshelves & reading corner', description: 'Dust shelves, straighten shared books', team: ['Анар', 'Маралмаа', 'Бүжмаа'], done: false },
+  { date: 'Dec 15 – 19', label: 'Coming up', title: 'Desks & chair legs', description: 'Wipe down desks and check chair feet', team: ['Баасансүрэн', 'Ган-Очир', 'Мишээл З.'], done: false },
+  { date: 'Dec 22 – 26', label: 'Coming up', title: 'Classroom supplies', description: 'Sort shared stationery and art supplies', team: ['Бархасвадь', 'Гэгээнбилэг', 'Бадрах'], done: false },
+  { date: 'Dec 29 – Jan 2', label: 'Coming up', title: 'Floors & classroom plants', description: 'Sweep under desks and water class plants', team: ['Гималай', 'Даваажаргал', 'Булган'], done: false },
+  { date: 'Jan 5 – 9', label: 'Coming up', title: 'Board & classroom doors', description: 'Clean the board and wipe door handles', team: ['Машчухал', 'Номин-Учралт', 'Номуунзаяа'], done: false }
 ];
 
 const STORAGE_KEY = 'class10g-data-v1';
@@ -181,7 +191,7 @@ const TRANSLATIONS = {
   'Made for the little moments that make a class.': 'Ангийн дурсамж бүтээх мөчүүдэд зориулав.',
   'YOUR CLASS AT A GLANCE': 'АНГИЙН МЭДЭЭЛЭЛ',
   'Welcome back, Ms. Kim.': 'Тавтай морил, Ким багш аа.',
-  'Good to see you, Jamie.': 'Тантай уулзахад таатай байна, Жэйми.',
+  'Good to see you, Jamie.': 'Тантай уулзахад таатай байна, Аминхайр.',
   'Welcome back, ': 'Тавтай морил, ',
   'Good to see you, ': 'Тантай уулзахад таатай байна, ',
   'A calm little overview of what’s happening in Class 10G.': '10G ангид болж буй зүйлсийг нэг дороос хараарай.',
@@ -219,7 +229,7 @@ const TRANSLATIONS = {
   'A steady rhythm for the week, with a little room to grow.': 'Долоо хоногийн хичээлийн хуваарь.',
   'Room 204': '204-р өрөө',
   'Monday to Friday': 'Даваагаас Баасан',
-  'Homeroom begins at 8:40 AM': 'Өглөөний анги 08:40-д эхэлнэ',
+  'Homeroom begins at 8:40 AM': 'Өглөөний анги 07:45-д эхэлнэ',
   'lessons · Room 204': 'хичээл · 204-р өрөө',
   'Monday': 'Даваа',
   'Tuesday': 'Мягмар',
@@ -400,7 +410,7 @@ const TRANSLATIONS = {
   'Student accounts': 'Сурагчийн бүртгэл',
   'Administrator accounts': 'Администраторын бүртгэл',
   'Choose a valid accent color.': 'Зөв өнгө сонгоно уу.',
-  'Enter a valid time in 24-hour format, such as 08:40.': 'Цагийг 24 цагийн форматаар оруулна уу. Жишээ: 08:40.',
+  'Enter a valid time in 24-hour format, such as 07:45.': 'Цагийг 24 цагийн форматаар оруулна уу. Жишээ: 07:45.',
   'Attendance time saved.': 'Ирцийн цаг хадгалагдлаа.',
   'Login and sidebar customization saved.': 'Нэвтрэх хэсэг болон цэсний тохиргоо хадгалагдлаа.',
   'Page customization saved.': 'Хуудасны тохиргоо хадгалагдлаа.',
@@ -671,7 +681,7 @@ function makeDefaultData() {
   const phones = {};
   DEFAULT_STUDENTS.forEach((name, index) => {
     attendance[name] = index === 8 ? 'Late' : index === 19 ? 'Absent' : 'Present';
-    attendanceTimes[name] = attendance[name] === 'Present' ? '08:40' : attendance[name] === 'Late' ? '08:52' : '';
+    attendanceTimes[name] = attendance[name] === 'Present' ? '07:45' : attendance[name] === 'Late' ? '07:57' : '';
     phones[name] = index !== 7 && index !== 18;
   });
   return {
@@ -709,9 +719,14 @@ function loadData() {
     }
     const saved = JSON.parse(raw);
     const defaults = makeDefaultData();
-    const students = Array.isArray(saved.students) && saved.students.length
+    const savedStudents = Array.isArray(saved.students)
       ? [...new Set(saved.students.map(name => String(name).trim()).filter(Boolean))]
-      : defaults.students;
+      : [];
+    const isLegacyRoster = savedStudents.length === LEGACY_STUDENTS.length
+      && LEGACY_STUDENTS.every(name => savedStudents.includes(name));
+    const students = isLegacyRoster
+      ? defaults.students
+      : savedStudents.length ? savedStudents : defaults.students;
     const admins = Array.isArray(saved.admins) && saved.admins.length
       ? [...new Set(saved.admins.map(name => String(name).trim()).filter(Boolean))]
       : defaults.admins;
@@ -722,9 +737,15 @@ function loadData() {
     const attendanceTimes = { ...(saved.attendanceTimes || {}) };
     Object.entries(attendance).forEach(([date, day]) => {
       const defaultsForDay = Object.fromEntries(students.map(name => [
-        name, day[name] === 'Present' ? '08:40' : day[name] === 'Late' ? '08:52' : ''
+        name, day[name] === 'Present' ? '07:45' : day[name] === 'Late' ? '07:57' : ''
       ]));
       attendanceTimes[date] = { ...defaultsForDay, ...(attendanceTimes[date] || {}) };
+    });
+    Object.values(attendanceTimes).forEach(dayTimes => {
+      Object.keys(dayTimes).forEach(name => {
+        if (dayTimes[name] === '08:40') dayTimes[name] = '07:45';
+        if (dayTimes[name] === '08:52') dayTimes[name] = '07:57';
+      });
     });
     const phoneStatus = saved.phoneStatus && typeof saved.phoneStatus === 'object'
       ? { ...saved.phoneStatus, [today]: { ...defaults.phoneStatus[today], ...(saved.phoneStatus[today] || {}) } }
@@ -743,8 +764,29 @@ function loadData() {
       attendanceTimes,
       phoneStatus,
       activities: Array.isArray(saved.activities) ? saved.activities : defaults.activities,
-      cleaning: Array.isArray(saved.cleaning) ? saved.cleaning : defaults.cleaning,
-      timetable: Array.isArray(saved.timetable) ? saved.timetable : defaults.timetable,
+      cleaning: Array.isArray(saved.cleaning)
+        ? saved.cleaning.map(item => ({
+            ...item,
+            team: Array.isArray(item.team)
+              ? item.team.map(name => {
+                  const index = LEGACY_STUDENTS.indexOf(name);
+                  return isLegacyRoster && index !== -1 ? DEFAULT_STUDENTS[index] : name;
+                })
+              : []
+          }))
+        : defaults.cleaning,
+      timetable: Array.isArray(saved.timetable)
+        ? saved.timetable.map(day => ({
+            ...day,
+            lessons: Array.isArray(day.lessons)
+              ? day.lessons.map(lesson => {
+                  const updated = lesson.slice();
+                  if (updated[1] === 'Homeroom' && updated[0] === '08:40') updated[0] = '07:45';
+                  return updated;
+                })
+              : []
+          }))
+        : defaults.timetable,
       seating: normalizeSeating(saved.seating, students),
       customization: {
         pages: saved.customization && saved.customization.pages && typeof saved.customization.pages === 'object'
@@ -806,7 +848,7 @@ function getAttendance(dateKey = state.attendanceDate) {
   }
   if (!data.attendance[dateKey]) {
     data.attendance[dateKey] = Object.fromEntries(STUDENTS.map(name => [name, 'Present']));
-    data.attendanceTimes[dateKey] = Object.fromEntries(STUDENTS.map(name => [name, '08:40']));
+    data.attendanceTimes[dateKey] = Object.fromEntries(STUDENTS.map(name => [name, '07:45']));
     saveData();
   }
   return data.attendance[dateKey];
@@ -816,7 +858,7 @@ function getAttendanceTimes(dateKey = state.attendanceDate) {
   if (!data.attendanceTimes[dateKey]) {
     const attendance = data.attendance[dateKey] || {};
     data.attendanceTimes[dateKey] = Object.fromEntries(STUDENTS.map(name => [
-      name, attendance[name] === 'Present' ? '08:40' : attendance[name] === 'Late' ? '08:52' : ''
+      name, attendance[name] === 'Present' ? '07:45' : attendance[name] === 'Late' ? '07:57' : ''
     ]));
   }
   return data.attendanceTimes[dateKey];
@@ -1180,7 +1222,7 @@ function renderAttendance() {
       const statusOptions = `<option value="" ${currentStatus ? '' : 'selected'}>Not recorded</option>${ATTENDANCE_STATUSES.map(status => `<option value="${status}" ${currentStatus === status ? 'selected' : ''}>${status}</option>`).join('')}`;
       const checkIn = attendanceTimes[name] || '';
       const checkInCell = isAdmin()
-        ? `<input class="attendance-time" type="text" inputmode="text" maxlength="5" pattern="(?:[01]?\\d|2[0-3]):[0-5]\\d" placeholder="08:40" value="${escapeHtml(checkIn)}" data-student="${escapeHtml(name)}" aria-label="Check-in time for ${escapeHtml(name)}">`
+        ? `<input class="attendance-time" type="text" inputmode="text" maxlength="5" pattern="(?:[01]?\\d|2[0-3]):[0-5]\\d" placeholder="07:45" value="${escapeHtml(checkIn)}" data-student="${escapeHtml(name)}" aria-label="Check-in time for ${escapeHtml(name)}">`
         : escapeHtml(checkIn || '—');
       return `<tr><td><span class="student-cell"><span class="table-avatar">${initials(name)}</span>${escapeHtml(name)}</span></td><td>${currentStatus ? statusPill(currentStatus) : '<span class="role-note">Not recorded</span>'}</td><td>${checkInCell}</td>${isAdmin() ? `<td><select class="filter-select attendance-select" data-student="${escapeHtml(name)}" aria-label="Attendance status for ${escapeHtml(name)}">${statusOptions}</select></td>` : ''}</tr>`;
     }).join('');
@@ -1898,13 +1940,13 @@ function openAnnouncementEditor() {
 function openLessonEditor(dayIndex, lessonIndex = -1) {
   const dayOptions = data.timetable.map((day, index) => ({ value: String(index), label: day.day }));
   const lesson = lessonIndex >= 0 ? data.timetable[dayIndex].lessons[lessonIndex] : ['15:00', '', '', ''];
-  const fields = `${formField('Day', 'day', String(dayIndex), { select: dayOptions })}${formField('Start time', 'time', lesson[0], { maxlength: 5, placeholder: '08:40' })}${formField('Subject or activity', 'subject', lesson[1])}${formField('Teacher or room', 'teacher', lesson[2])}${formField('Short label', 'mark', lesson[3], { maxlength: 2 })}`;
+  const fields = `${formField('Day', 'day', String(dayIndex), { select: dayOptions })}${formField('Start time', 'time', lesson[0], { maxlength: 5, placeholder: '07:45' })}${formField('Subject or activity', 'subject', lesson[1])}${formField('Teacher or room', 'teacher', lesson[2])}${formField('Short label', 'mark', lesson[3], { maxlength: 2 })}`;
   openModal(lessonIndex < 0 ? 'Add a lesson' : 'Edit lesson', 'Manage the weekly timetable.', fields, values => {
     const targetDay = data.timetable[Number(values.day)];
     const enteredTime = values.time.trim();
     const timeMatch = enteredTime.match(/^(\d{1,2}):([0-5]\d)$/);
     if (!timeMatch || Number(timeMatch[1]) > 23) {
-      window.alert(translateText('Enter a valid time in 24-hour format, such as 08:40.'));
+      window.alert(translateText('Enter a valid time in 24-hour format, such as 07:45.'));
       return false;
     }
     const time = `${String(Number(timeMatch[1])).padStart(2, '0')}:${timeMatch[2]}`;
@@ -2039,8 +2081,8 @@ function handleDynamicChange(event) {
       delete attendance[name];
       delete times[name];
     }
-    if (status && !times[name] && status === 'Present') times[name] = '08:40';
-    if (status && !times[name] && status === 'Late') times[name] = '08:52';
+    if (status && !times[name] && status === 'Present') times[name] = '07:45';
+    if (status && !times[name] && status === 'Late') times[name] = '07:57';
     saveData(); renderPage();
     showToast(status ? `${name} marked ${status.toLowerCase()}.` : `${name} attendance cleared.`);
     return;
@@ -2050,7 +2092,7 @@ function handleDynamicChange(event) {
     const enteredTime = event.target.value.trim();
     const match = enteredTime.match(/^(\d{1,2}):([0-5]\d)$/);
     if (enteredTime && (!match || Number(match[1]) > 23)) {
-      window.alert(translateText('Enter a valid time in 24-hour format, such as 08:40.'));
+      window.alert(translateText('Enter a valid time in 24-hour format, such as 07:45.'));
       renderPage();
       return;
     }

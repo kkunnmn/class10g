@@ -9,7 +9,7 @@ Open `index.html` in a modern browser. No build step or dependencies are require
 ## Accounts and access
 
 - The initial administrator account **Ms. Kim** uses `12340`.
-- The initial student account **Jamie Park** uses `001`.
+- The initial student account **Аминхайр** uses `001`.
 
 The demo starts with 43 student accounts and 5 administrator accounts. Each account has its own unique sign-in code; other starter codes are generated when the app is first opened and can be viewed or edited by an administrator on **Manage class**. Student phone numbers start blank because no real numbers were provided.
 
