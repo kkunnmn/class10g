@@ -1143,7 +1143,30 @@ function refreshSharedData() {
 function applyServerData(nextData) {
   if (!nextData || typeof nextData !== 'object') return;
   const previousAccount = state.currentUser && state.currentUser.name;
-  data = nextData;
+  data = {
+    ...nextData,
+    settings: { ...DEFAULT_SETTINGS, ...(nextData.settings || {}) },
+    activities: Array.isArray(nextData.activities)
+      ? nextData.activities.map(activity => ({
+          ...activity,
+          members: Number(activity.members) || 0,
+          sections: Array.isArray(activity.sections)
+            ? activity.sections.map(section => ({
+                title: String(section.title || '').trim(),
+                manager: String(section.manager || '').trim(),
+                participants: Array.isArray(section.participants) ? section.participants : []
+              }))
+            : []
+        }))
+      : [],
+    cleaning: Array.isArray(nextData.cleaning)
+      ? nextData.cleaning.map(item => ({
+          ...item,
+          team: Array.isArray(item.team) ? item.team : [],
+          completed: Array.isArray(item.completed) ? item.completed : []
+        }))
+      : []
+  };
   STUDENTS = data.students || STUDENTS;
   ADMINS = data.admins || ADMINS;
   try { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); } catch (error) {
