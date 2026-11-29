@@ -1040,13 +1040,23 @@ STUDENTS = data.students;
 ADMINS = data.admins;
 let syncChannel = null;
 if ('BroadcastChannel' in window) syncChannel = new BroadcastChannel('class10g-data-sync');
-function saveData() {
+let syncSocket = null;
+let syncReconnectTimer = null;
+
+async function saveData() {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
     if (syncChannel) syncChannel.postMessage('data-updated');
+    const response = await fetch('/api/data', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'same-origin',
+      body: JSON.stringify(data)
+    });
+    if (!response.ok) throw new Error(`Server save failed (${response.status})`);
   } catch (error) {
-    console.error('Could not save Class 10G data to local storage.', error);
-    showToast('Could not save your change. Check browser storage settings.');
+    console.error('Could not save Class 10G data.', error);
+    showToast('Could not save your change. The server may be offline.');
   }
 }
 function escapeHtml(value) {
@@ -1106,6 +1116,96 @@ function refreshSharedData() {
   document.getElementById('top-user-name').textContent = isAdmin() ? previousAccount : previousAccount.split(' ')[0];
   renderPage();
   translateTree(document.body);
+}
+
+function applyServerData(nextData) {
+  if (!nextData || typeof nextData !== 'object') return;
+  const previousAccount = state.currentUser && state.currentUser.name;
+  data = nextData;
+  STUDENTS = data.students || STUDENTS;
+  ADMINS = data.admins || ADMINS;
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); } catch (error) {
+    console.error('Could not cache server data locally.', error);
+  }
+  updateAccountOptions();
+  updateClassChrome();
+  if (!state.currentUser) {
+    translateTree(document.body);
+    return;
+  }
+  const accounts = isAdmin() ? ADMINS : STUDENTS;
+  if (previousAccount && !accounts.includes(previousAccount)) {
+    signOut();
+    showToast('Your account was removed by an administrator.');
+    return;
+  }
+  state.currentUser.name = previousAccount;
+  if (!isAdmin()) state.currentUser.studentName = previousAccount;
+  document.getElementById('user-name').textContent = previousAccount;
+  document.getElementById('user-avatar').textContent = initials(previousAccount);
+  document.getElementById('top-avatar').textContent = initials(previousAccount);
+  document.getElementById('top-user-name').textContent = isAdmin() ? previousAccount : previousAccount.split(' ')[0];
+  renderPage();
+  translateTree(document.body);
+}
+
+async function loadServerData() {
+  try {
+    const response = await fetch('/api/data', { cache: 'no-store', credentials: 'same-origin' });
+    if (response.ok) {
+      const payload = await response.json();
+      applyServerData(payload.data);
+    } else if (response.status === 404) {
+      await saveData();
+    }
+  } catch (error) {
+    console.warn('Shared server data is unavailable; using local data.', error);
+  }
+}
+
+function connectSharedSync() {
+  if (syncReconnectTimer) clearTimeout(syncReconnectTimer);
+  const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+  syncSocket = new WebSocket(`${protocol}//${window.location.host}/ws`);
+  syncSocket.addEventListener('message', event => {
+    try {
+      const message = JSON.parse(event.data);
+      if (message.type === 'data' && message.data) applyServerData(message.data);
+    } catch (error) {
+      console.error('Could not read shared data update.', error);
+    }
+  });
+  syncSocket.addEventListener('close', () => {
+    syncReconnectTimer = setTimeout(connectSharedSync, 2000);
+  });
+  syncSocket.addEventListener('error', () => syncSocket.close());
+}
+
+async function restoreServerSession() {
+  try {
+    const response = await fetch('/api/session', { cache: 'no-store', credentials: 'same-origin' });
+    if (!response.ok) return;
+    const session = await response.json();
+    if (!session.authenticated) return;
+    state.currentUser = session.role === 'admin'
+      ? { name: session.accountName, role: 'admin', studentName: null }
+      : { name: session.accountName, role: 'student', studentName: session.accountName };
+    document.getElementById('login-screen').classList.add('hidden');
+    document.getElementById('app-shell').classList.remove('hidden');
+    document.getElementById('user-name').textContent = state.currentUser.name;
+    document.getElementById('user-role').textContent = isAdmin() ? 'Administrator' : 'Student';
+    document.getElementById('user-avatar').textContent = initials(state.currentUser.name);
+    document.getElementById('top-avatar').textContent = initials(state.currentUser.name);
+    document.getElementById('top-user-name').textContent = isAdmin() ? session.accountName : session.accountName.split(' ')[0];
+    document.getElementById('manage-nav-link').classList.toggle('hidden', !isAdmin());
+    await loadServerData();
+    updateClassChrome();
+    updatePhoneBadge();
+    renderPage();
+    connectSharedSync();
+  } catch (error) {
+    console.warn('Could not restore server session.', error);
+  }
 }
 function initials(name) {
   return name.split(' ').map(part => part[0]).join('').slice(0, 2);
@@ -1294,34 +1394,56 @@ function renderLogin() {
   document.getElementById('login-screen').classList.remove('hidden');
   document.getElementById('app-shell').classList.add('hidden');
 }
-function signIn(role, accessCode, accountName) {
-  const accounts = role === 'admin' ? ADMINS : STUDENTS;
-  const accountCode = ['admin', 'student'].includes(role) && data.accountCodes[role][accountName];
-  if (!accountCode || accountCode !== accessCode || !accounts.includes(accountName)) {
-    document.getElementById('login-error').textContent = translateText('The class access code is incorrect. Please check your role and try again.');
+async function signIn(role, accessCode, accountName) {
+  try {
+    const response = await fetch('/api/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'same-origin',
+      body: JSON.stringify({ role, accountName, password: accessCode })
+    });
+    if (!response.ok) {
+      document.getElementById('login-error').textContent = translateText('The class access code is incorrect. Please check your role and try again.');
+      return false;
+    }
+    const session = await response.json();
+    state.currentUser = role === 'admin'
+      ? { name: session.accountName, role: 'admin', studentName: null }
+      : { name: session.accountName, role: 'student', studentName: session.accountName };
+    document.getElementById('access-code').value = '';
+    state.activePage = 'overview';
+    document.getElementById('login-error').textContent = '';
+    document.getElementById('login-screen').classList.add('hidden');
+    document.getElementById('app-shell').classList.remove('hidden');
+    document.getElementById('user-name').textContent = state.currentUser.name;
+    document.getElementById('user-role').textContent = isAdmin() ? 'Administrator' : 'Student';
+    document.getElementById('user-avatar').textContent = initials(state.currentUser.name);
+    document.getElementById('top-avatar').textContent = initials(state.currentUser.name);
+    document.getElementById('top-user-name').textContent = isAdmin() ? accountName : accountName.split(' ')[0];
+    document.getElementById('manage-nav-link').classList.toggle('hidden', !isAdmin());
+    await loadServerData();
+    updateClassChrome();
+    translateTree(document.body);
+    updatePhoneBadge();
+    renderPage();
+    connectSharedSync();
+    return true;
+  } catch (error) {
+    console.error('Could not sign in.', error);
+    document.getElementById('login-error').textContent = translateText('Could not connect to the server. Please try again.');
     return false;
   }
-  state.currentUser = role === 'admin'
-    ? { name: accountName, role: 'admin', studentName: null }
-    : { name: accountName, role: 'student', studentName: accountName };
-  document.getElementById('access-code').value = '';
-  state.activePage = 'overview';
-  document.getElementById('login-error').textContent = '';
-  document.getElementById('login-screen').classList.add('hidden');
-  document.getElementById('app-shell').classList.remove('hidden');
-  document.getElementById('user-name').textContent = state.currentUser.name;
-  document.getElementById('user-role').textContent = isAdmin() ? 'Administrator' : 'Student';
-  document.getElementById('user-avatar').textContent = initials(state.currentUser.name);
-  document.getElementById('top-avatar').textContent = initials(state.currentUser.name);
-  document.getElementById('top-user-name').textContent = isAdmin() ? accountName : accountName.split(' ')[0];
-  document.getElementById('manage-nav-link').classList.toggle('hidden', !isAdmin());
-  updateClassChrome();
-  translateTree(document.body);
-  updatePhoneBadge();
-  renderPage();
-  return true;
 }
-function signOut() {
+async function signOut() {
+  try {
+    await fetch('/api/logout', { method: 'POST', credentials: 'same-origin' });
+  } catch (error) {
+    console.error('Could not sign out on the server.', error);
+  }
+  if (syncSocket) {
+    syncSocket.close();
+    syncSocket = null;
+  }
   state.currentUser = null;
   document.getElementById('access-code').value = '';
   document.getElementById('login-role').value = 'student';
@@ -2017,10 +2139,10 @@ function initialize() {
   applyAccent(data.settings.accent);
   updateAccountOptions();
   document.getElementById('login-role').addEventListener('change', updateAccountOptions);
-  document.getElementById('login-form').addEventListener('submit', event => {
+  document.getElementById('login-form').addEventListener('submit', async event => {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
-    signIn(String(form.get('role')), String(form.get('accessCode') || '').trim(), String(form.get('account') || ''));
+    await signIn(String(form.get('role')), String(form.get('accessCode') || '').trim(), String(form.get('account') || ''));
   });
   document.querySelectorAll('.theme-toggle').forEach(button => button.addEventListener('click', () => {
     applyTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
@@ -2048,6 +2170,7 @@ function initialize() {
   });
   if (syncChannel) syncChannel.addEventListener('message', refreshSharedData);
   applyLanguage(state.language);
+  restoreServerSession();
 }
 function formField(label, name, value, options = {}) {
   const id = `field-${name}`;

@@ -399,3 +399,7 @@ FodyWeavers.xsd
 
 # JetBrains Rider
 *.sln.iml
+# Shared server data
+class10g-data.json
+class10g-data.json.tmp
+.env
