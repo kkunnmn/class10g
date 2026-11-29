@@ -39,16 +39,56 @@ async function initializeDatabase() {
   `);
 }
 
+function normalizeProductionData(data) {
+  if (!data || typeof data !== 'object') return data;
+  return {
+    ...data,
+    settings: {
+      className: '10г',
+      grade: '10-р анги',
+      academicYear: '2026–27',
+      room: '322 тоот',
+      classTeacher: 'Л.Норовринчин',
+      classLeaders: 'Ган-Очир, Номуунзаяа',
+      sportsLeader: 'Машчухал',
+      artsLeader: 'Хангал',
+      noticeTitle: 'A little classroom note',
+      announcement: 'Remember to bring your books and return shared supplies to their home.',
+      seatingFront: 'САМБАР · ЗУРАГТ',
+      teacherDesk: 'Багшийн ширээ',
+      seatColumns: 3,
+      accent: 'sage',
+      ...(data.settings || {})
+    },
+    activities: Array.isArray(data.activities)
+      ? data.activities.map(activity => ({
+          ...activity,
+          members: Number(activity.members) || 0,
+          sections: Array.isArray(activity.sections) ? activity.sections : []
+        }))
+      : [],
+    cleaning: Array.isArray(data.cleaning)
+      ? data.cleaning.map(item => ({
+          ...item,
+          team: Array.isArray(item.team) ? item.team : [],
+          completed: Array.isArray(item.completed) ? item.completed : []
+        }))
+      : []
+  };
+}
+
 async function readData() {
   if (pgPool) {
     const result = await pgPool.query('SELECT data FROM class10g_state WHERE id = 1');
-    return result.rows.length ? result.rows[0].data : null;
+    if (!result.rows.length) return null;
+    return normalizeProductionData(result.rows[0].data);
   }
   if (!fs.existsSync(dataFile)) return null;
-  return JSON.parse(fs.readFileSync(dataFile, 'utf8'));
+  return normalizeProductionData(JSON.parse(fs.readFileSync(dataFile, 'utf8')));
 }
 
 async function writeData(data) {
+  data = normalizeProductionData(data);
   if (pgPool) {
     await pgPool.query(`
       INSERT INTO class10g_state (id, data, updated_at)
